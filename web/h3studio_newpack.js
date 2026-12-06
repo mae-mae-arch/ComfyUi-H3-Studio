@@ -1,0 +1,266 @@
+// ➕ H3 Studio · Bagong RefPack — upload photos / voice and save a RefPack.
+import { app } from "../../scripts/app.js";
+import { api } from "../../scripts/api.js";
+import {
+    STUDIO_EVENT, ensureCss, enableTips, tip, h, button, hideDataWidget, findWidget, setWidget, forwardWheel, proxyInput,
+    setHtml,
+} from "./h3studio_common.js";
+import { t, onLang } from "./h3studio_i18n.js";
+
+const SUBFOLDER = "h3studio";
+const CAT_INFO = {
+    character: ["🧑 Character", "Tao o karakter.\nMaglagay ng 1-4 na larawan: full body + close-up ng mukha ang pinakamaganda."],
+    item: ["🎒 Item", "Bagay o object (bag, kotse, sobre...).\n1-2 malinaw na larawan, plain na background kung maaari."],
+    outfit: ["👔 Outfit", "Damit o kasuotan.\nLarawan ng damit (mas mabuti kung walang ibang tao)."],
+    location: ["🏢 Location", "Lugar o background (opisina, hotel, kalye...).\n1-2 malapad na larawan ng lugar."],
+    style: ["🎨 Style", "Visual style o kulay ng buong video.\nMga larawang may itsurang gusto mong gayahin."],
+    voice: ["🎤 Voice", "Boses o tunog.\nMag-upload ng malinis na audio clip (5-20 segundo, isang tao lang ang nagsasalita)."],
+};
+const HELP_HTML = `
+<b>Paano gumawa ng bagong RefPack</b>
+<ol>
+<li>Piliin ang uri sa itaas (Character, Item, Location, Voice...).</li>
+<li><b>Larawan:</b> i-click o i-drag ang 1-4 na larawan sa mga kahon. <b>Voice:</b> mag-upload ng audio clip.</li>
+<li>I-type ang <b>name</b> sa ibaba (hal. <i>mara_v1</i>).</li>
+<li>I-click ang <b>💾 I-save lang ito</b>. Ang node na ito lang (at ang VAE loader) ang tatakbo, hindi ang buong video.</li>
+<li>Lalabas ang bagong RefPack sa Library ng <b>🎬 Cast</b> node.</li>
+</ol>
+Kailangang nakakabit ang <b>video_vae</b> (para sa larawan) at <b>audio_vae</b> (para sa voice).
+Naka-save ito sa <b>models/refpacks/&lt;folder ng uri&gt;/</b>.`;
+
+function parse(w) {
+    try { const d = JSON.parse(w.value || "{}"); return { photos: d.photos || [], audio: d.audio || "" }; }
+    catch { return { photos: [], audio: "" }; }
+}
+function viewUrl(annotated) {
+    const i = annotated.lastIndexOf("/");
+    const sub = i >= 0 ? annotated.slice(0, i) : "";
+    const fn = i >= 0 ? annotated.slice(i + 1) : annotated;
+    return api.apiURL(`/view?filename=${encodeURIComponent(fn)}&subfolder=${encodeURIComponent(sub)}&type=input`);
+}
+async function upload(file) {
+    const body = new FormData();
+    body.append("image", file);
+    body.append("subfolder", SUBFOLDER);
+    body.append("type", "input");
+    const r = await api.fetchApi("/upload/image", { method: "POST", body });
+    if (!r.ok) throw new Error(t("Hindi na-upload: {status}", { status: r.status }));
+    const j = await r.json();
+    return (j.subfolder ? j.subfolder + "/" : "") + j.name;
+}
+function pickFile(accept) {
+    return new Promise((res) => {
+        const inp = document.createElement("input");
+        inp.type = "file"; inp.accept = accept;
+        inp.onchange = () => res(inp.files?.[0] || null);
+        inp.click();
+    });
+}
+
+const FIELDS = [
+    ["name", "Pangalan", "Pangalan ng RefPack\nIto ang lalabas sa Library. Walang / o \\. Tip: lagyan ng _v1, _v2."],
+    ["reference_megapixels", "Megapixels", "Laki ng larawan kapag na-encode\n0.3 = default ng H3 (magaan). 0.5-1.0 = mas pinong mukha/damit pero mas mabigat sa VRAM. Hindi ginagamit sa voice."],
+    ["overwrite", "Palitan kung may kapareho", "Overwrite\nOFF = hindi papalitan ang file na may kaparehong pangalan (ligtas).\nON = papalitan ang lumang file."],
+];
+
+// Builds the upload/save panel. `fields` adds name/megapixels/overwrite inputs
+// for nodes that hide those widgets (the combined RefPacks node).
+export function buildNewPack(node, mw, { fields = false } = {}) {
+    ensureCss();
+    let media = parse(mw);
+    const save = () => { mw.value = JSON.stringify(media); };
+
+    const root = h("div", "h3s");
+    const head = h("div", "h3s-head");
+    const help = h("div", "h3s-help");
+    setHtml(help, HELP_HTML);
+    head.append(h("div", "h3s-title", "➕ Bagong RefPack"),
+        button("❓ Tulong", "Paano gamitin\nIpakita o itago ang maikling gabay.", () => help.classList.toggle("show")));
+
+    const chips = h("div", "h3s-chips");
+    const photos = h("div", "h3s-photos");
+    const audioBox = h("div", "h3s-audio");
+    const status = h("div", "h3s-status");
+    const saveBtn = button("💾 I-save lang ito",
+        "I-save ang RefPack\nI-o-on ang save_now at patatakbuhin LANG ang node na ito (at ang VAE loader nito). Hindi magge-generate ng video.\nPagkatapos, babalik sa OFF ang save_now at lalabas ang bagong pack sa Cast Library.",
+        () => runSave(), "primary");
+    const actions = h("div", "h3s-head");
+    actions.append(saveBtn, status);
+    const form = h("div", "h3s-form");
+    const refreshers = [];
+    if (fields) {
+        for (const [name, label, tipText] of FIELDS) {
+            const w = findWidget(node, name);
+            if (!w) continue;
+            const [input, refresh] = proxyInput(() => ({ node, w }), tipText);
+            form.append(tip(h("div", null, label), tipText), input);
+            refreshers.push(refresh);
+        }
+    }
+    root.append(head, help, chips, photos, audioBox, form, actions);
+    enableTips(root);
+    forwardWheel(root);
+
+    const category = () => findWidget(node, "category")?.value || "character";
+    const isVoice = () => category() === "voice";
+
+    function renderChips() {
+        chips.innerHTML = "";
+        for (const [k, [label, desc]] of Object.entries(CAT_INFO)) {
+            const c = h("div", "h3s-tab" + (category() === k ? " on" : ""), label);
+            tip(c, label + "\n" + t(desc));
+            c.onclick = () => { setWidget(node, "category", k); render(); };
+            chips.appendChild(c);
+        }
+    }
+
+    function renderPhotos() {
+        photos.innerHTML = "";
+        photos.style.display = isVoice() ? "none" : "grid";
+        const labels = ["Larawan 1\nfull body", "Larawan 2\nclose-up", "Larawan 3", "Larawan 4"];
+        for (let i = 0; i < 4; i++) {
+            const f = media.photos[i];
+            const d = h("div", "h3s-drop" + (f ? " has" : ""));
+            if (f) d.style.backgroundImage = `url("${viewUrl(f)}")`;
+            else d.textContent = "＋ " + t(labels[i]);
+            tip(d, f ? t("Larawan {n}\n{file}\nI-click para palitan, ✕ para alisin.", { n: i + 1, file: f })
+                : t("Larawan {n}\nI-click para pumili ng larawan, o i-drag dito ang file.", { n: i + 1 }) + "\n" + t(i === 0 ? "Tip: full body ng karakter." : i === 1 ? "Tip: close-up ng mukha." : "Opsyonal: ibang anggulo."));
+            const setFile = async (file) => {
+                if (!file) return;
+                status.className = "h3s-status"; status.textContent = t("Ina-upload...");
+                try {
+                    const name = await upload(file);
+                    media.photos[i] = name;
+                    media.photos = media.photos.filter(Boolean);
+                    save(); renderPhotos(); status.textContent = t("Na-upload: {name}", { name: file.name });
+                } catch (e) { status.className = "h3s-status err"; status.textContent = String(e); }
+            };
+            d.onclick = async () => setFile(await pickFile("image/*"));
+            d.ondragover = (e) => { e.preventDefault(); d.classList.add("over"); };
+            d.ondragleave = () => d.classList.remove("over");
+            d.ondrop = (e) => { e.preventDefault(); e.stopPropagation(); d.classList.remove("over"); setFile(e.dataTransfer.files?.[0]); };
+            if (f) {
+                const x = h("div", "x", "✕");
+                x.onclick = (e) => { e.stopPropagation(); media.photos.splice(i, 1); save(); renderPhotos(); };
+                d.appendChild(x);
+            }
+            photos.appendChild(d);
+        }
+    }
+
+    function renderAudio() {
+        audioBox.innerHTML = "";
+        audioBox.style.display = isVoice() ? "block" : "none";
+        audioBox.className = "h3s-audio" + (media.audio ? " has" : "");
+        audioBox.appendChild(document.createTextNode(media.audio ? "🎤 " + media.audio.split("/").pop() + t("  (i-click para palitan)") : t("🎤 I-click o i-drag dito ang voice clip (wav, mp3, flac...)")));
+        if (media.audio) {
+            const a = document.createElement("audio");
+            a.controls = true; a.src = viewUrl(media.audio);
+            a.onclick = (e) => e.stopPropagation();
+            audioBox.appendChild(a);
+        }
+        tip(audioBox, "Voice clip\nMalinis na boses, 5-20 segundo, walang background music kung maaari.\nAng boses na ito ang gagayahin ng H3 kapag ginamit sa Cast bilang 'audio'.");
+        const setFile = async (file) => {
+            if (!file) return;
+            status.className = "h3s-status"; status.textContent = t("Ina-upload...");
+            try { media.audio = await upload(file); save(); renderAudio(); status.textContent = t("Na-upload: {name}", { name: file.name }); }
+            catch (e) { status.className = "h3s-status err"; status.textContent = String(e); }
+        };
+        audioBox.onclick = async () => setFile(await pickFile("audio/*,video/*"));
+        audioBox.ondragover = (e) => e.preventDefault();
+        audioBox.ondrop = (e) => { e.preventDefault(); e.stopPropagation(); setFile(e.dataTransfer.files?.[0]); };
+    }
+
+    function render() { renderChips(); renderPhotos(); renderAudio(); }
+
+    async function runSave() {
+        const name = (findWidget(node, "name")?.value || "").trim();
+        if (!name) { status.className = "h3s-status err"; status.textContent = t("Lagyan muna ng name."); return; }
+        if (isVoice() ? !media.audio && !node.inputs?.find((s) => s.name === "audio" && s.link != null)
+                      : !media.photos.length && !node.inputs?.find((s) => s.name === "images" && s.link != null)) {
+            status.className = "h3s-status err";
+            status.textContent = t(isVoice() ? "Mag-upload muna ng voice clip." : "Mag-upload muna ng kahit isang larawan.");
+            return;
+        }
+        setWidget(node, "save_now", true);
+        status.className = "h3s-status"; status.textContent = t("Sine-save... (tingnan ang progress sa itaas)");
+        try {
+            await app.queuePrompt(0, 1, { partialExecutionTargets: [String(node.id)] });
+        } catch (e) {
+            status.className = "h3s-status err";
+            status.textContent = t("Hindi napatakbo: {error} — i-right-click ang node > Queue Selected Output Nodes.", { error: e?.message || e });
+        }
+    }
+
+    // keep chips in sync when the category combo is changed directly
+    const cw = findWidget(node, "category");
+    if (cw) {
+        const cb = cw.callback;
+        cw.callback = function () { const r = cb?.apply(this, arguments); setTimeout(render, 0); return r; };
+    }
+
+    const reload = () => { media = parse(mw); render(); refreshers.forEach((r) => r()); };
+    onLang(render);
+    reload();
+    return {
+        root,
+        reload,
+        saved: (msg) => {
+            setWidget(node, "save_now", false);
+            status.className = "h3s-status ok";
+            status.textContent = "✅ " + (msg?.text?.[0] || t("Na-save."));
+            window.dispatchEvent(new CustomEvent(STUDIO_EVENT));
+        },
+        setStatus: (text) => { status.className = "h3s-status"; status.textContent = text; },
+    };
+}
+
+function setupNewPack(node) {
+    const mw = hideDataWidget(node, "media_data");
+    if (!mw) return;
+    const pack = buildNewPack(node, mw);
+    const dom = node.addDOMWidget("h3s_newpack", "div", pack.root, { hideOnZoom: false, serialize: false });
+    dom.serialize = false;
+    dom.computeLayoutSize = () => ({ minHeight: 300, minWidth: 420 });
+    node._h3sReload = pack.reload;
+    node._h3sSaved = pack.saved;
+    node._h3sStatus = pack.setStatus;
+    if (!node.size || node.size[0] < 440) node.setSize([460, 640]);
+}
+
+app.registerExtension({
+    name: "h3studio.newpack",
+    async beforeRegisterNodeDef(nodeType, nodeData) {
+        if (nodeData.name !== "H3StudioNewRefPack") return;
+        const created = nodeType.prototype.onNodeCreated;
+        nodeType.prototype.onNodeCreated = function () {
+            const r = created?.apply(this, arguments);
+            setupNewPack(this);
+            return r;
+        };
+        const configure = nodeType.prototype.onConfigure;
+        nodeType.prototype.onConfigure = function () {
+            const r = configure?.apply(this, arguments);
+            setTimeout(() => this._h3sReload?.(), 0);
+            return r;
+        };
+        const executed = nodeType.prototype.onExecuted;
+        nodeType.prototype.onExecuted = function (msg) {
+            const r = executed?.apply(this, arguments);
+            if (msg?.h3studio_saved?.length) this._h3sSaved?.(msg);
+            else if (msg?.text?.length) this._h3sStatus?.(msg.text[0]);
+            return r;
+        };
+    },
+    setup() {
+        // If a save run fails, switch save_now back off so normal runs stay fast.
+        api.addEventListener("execution_error", (e) => {
+            const id = String(e.detail?.node_id ?? "");
+            const node = app.graph?.getNodeById?.(id);
+            if (node?.type === "H3StudioNewRefPack" || node?.type === "H3StudioRefPacks") {
+                setWidget(node, "save_now", false);
+                node._h3sStatus?.("❌ " + (e.detail?.exception_message || t("May error. Tingnan ang console.")));
+            }
+        });
+    },
+});

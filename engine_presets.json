@@ -1,0 +1,8 @@
+{
+  "lightx2v": {"attention": "comfy_kitchen", "sparse_attention": "none", "spectrum": false, "turbo_loader": "normal", "turbo_lora": "minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors", "turbo_strength": 1.0, "steps": 8, "sampler": "res_multistep", "scheduler": "simple", "shift_video": 12, "shift_audio": 3},
+  "vanilla": {"attention": "comfy_kitchen", "sparse_attention": "none", "spectrum": false, "turbo_loader": "off", "turbo_lora": "", "turbo_strength": 1.0, "steps": 20, "sampler": "res_multistep", "scheduler": "simple", "shift_video": 12, "shift_audio": 3},
+  "vanilla 8 steps first pass": {"attention": "comfy_kitchen", "sparse_attention": "none", "spectrum": false, "turbo_loader": "off", "turbo_lora": "", "turbo_strength": 1.0, "steps": 8, "sampler": "res_multistep", "scheduler": "simple", "shift_video": 12, "shift_audio": 3},
+  "vanilla 10 steps refine": {"attention": "comfy_kitchen", "sparse_attention": "none", "spectrum": false, "turbo_loader": "off", "turbo_lora": "", "turbo_strength": 1.0, "steps": 10, "sampler": "res_multistep", "scheduler": "simple", "shift_video": 12, "shift_audio": 3},
+  "larryvrh": {"attention": "comfy_kitchen", "sparse_attention": "none", "spectrum": false, "turbo_loader": "larryvrh", "turbo_lora": "minimax_h3_turbo_v4_step600_ema_pruned_comfyui.safetensors", "turbo_strength": 1.0, "steps": 8, "sampler": "res_multistep", "scheduler": "simple", "shift_video": 12, "shift_audio": 3},
+  "taomate 3 steps": {"attention": "comfy_kitchen", "sparse_attention": "none", "spectrum": false, "turbo_loader": "normal", "turbo_lora": "taomate_h3_3step_comfy.safetensors", "turbo_strength": 1.0, "steps": 3, "sampler": "res_multistep", "scheduler": "simple", "shift_video": 12, "shift_audio": 3}
+}

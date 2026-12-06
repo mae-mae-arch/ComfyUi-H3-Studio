@@ -1,0 +1,15 @@
+[project]
+name = "comfyui-h3-studio"
+description = "UI-friendly panels and a ready-made workflow for MiniMax-H3 video with RefPacks and the OBVPM Timeline."
+version = "0.4.0"
+license = { file = "LICENSE" }
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/mae-mae-arch/ComfyUI-H3-Studio"
+Documentation = "https://github.com/mae-mae-arch/ComfyUI-H3-Studio/tree/main/docs"
+"Bug Tracker" = "https://github.com/mae-mae-arch/ComfyUI-H3-Studio/issues"
+
+[tool.comfy]
+PublisherId = ""
+DisplayName = "H3 Studio"

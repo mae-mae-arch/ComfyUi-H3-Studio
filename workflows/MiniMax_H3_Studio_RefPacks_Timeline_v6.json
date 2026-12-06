@@ -1,0 +1,962 @@
+{
+  "last_node_id": 1733,
+  "last_link_id": 3162,
+  "version": 0.4,
+  "nodes": [
+    {
+      "id": 1342,
+      "type": "H3ResultPreview",
+      "pos": [
+        2300,
+        2460
+      ],
+      "size": [
+        900,
+        700
+      ],
+      "flags": {},
+      "order": 57,
+      "mode": 0,
+      "title": "H3 Upscale Result",
+      "widgets_values": [],
+      "properties": {
+        "Node name for S&R": "H3ResultPreview"
+      },
+      "inputs": [
+        {
+          "name": "path",
+          "shape": 7,
+          "type": "STRING",
+          "link": 3162
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": 1218,
+      "type": "H3ResultPreview",
+      "pos": [
+        1520,
+        1210
+      ],
+      "size": [
+        1220,
+        835
+      ],
+      "flags": {},
+      "order": 58,
+      "mode": 0,
+      "widgets_values": [],
+      "properties": {
+        "Node name for S&R": "H3ResultPreview"
+      },
+      "inputs": [
+        {
+          "name": "path",
+          "shape": 7,
+          "type": "STRING",
+          "link": 3161
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": 1221,
+      "type": "H3Timeline",
+      "pos": [
+        1520,
+        60
+      ],
+      "size": [
+        1220,
+        1120
+      ],
+      "flags": {},
+      "order": 63,
+      "mode": 0,
+      "widgets_values": [
+        "",
+        "",
+        "obvpm_h3_preview",
+        "export",
+        19,
+        false,
+        "",
+        "[restore]",
+        "[skip]",
+        true,
+        true,
+        12,
+        true,
+        true,
+        0,
+        true,
+        true,
+        10,
+        false
+      ],
+      "properties": {
+        "Node name for S&R": "H3Timeline"
+      },
+      "inputs": [
+        {
+          "name": "base_folder",
+          "type": "STRING",
+          "widget": {
+            "name": "base_folder"
+          },
+          "link": 3140
+        }
+      ],
+      "outputs": [
+        {
+          "name": "pin_specs",
+          "type": "OBVPM_H3_PINSPECS",
+          "links": [
+            3148
+          ]
+        },
+        {
+          "name": "length",
+          "type": "INT",
+          "links": [
+            3149
+          ]
+        },
+        {
+          "name": "sequence",
+          "type": "STRING",
+          "links": [
+            3150
+          ]
+        },
+        {
+          "name": "upscaling",
+          "type": "BOOLEAN",
+          "links": [
+            3151,
+            3152,
+            3153
+          ]
+        }
+      ],
+      "title": "🎞 TIMELINE · dito ang extend / prepend / upscale"
+    },
+    {
+      "id": 1714,
+      "type": "MarkdownNote",
+      "pos": [
+        0,
+        -1000
+      ],
+      "size": [
+        2780,
+        940
+      ],
+      "flags": {},
+      "order": 50,
+      "mode": 0,
+      "title": "✅ RUN CHECKLIST — basahin muna ito",
+      "color": "#2a5a3a",
+      "bgcolor": "#1f3d2a",
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "# ✅ RUN CHECKLIST · v5 (3 panel + sariling engine)\n\n| STEP | Saan | Gawin | Kailan |\n|---|---|---|---|\n| 1 | 🎬 **RefPacks** → tab *Cast* | I-ON ang mga slot na kasama sa eksena. Alias = `<Mara>` sa prompt. | Bawat eksena |\n| 1 | 🎬 **RefPacks** → tab *➕ Bagong RefPack* | Mag-upload ng larawan/boses, lagyan ng pangalan, **💾 I-save lang ito**. | Kapag may bagong character, lugar, bagay o boses |\n| 2 | 🎥 **Shot** | Prompt, aspect ratio, megapixels, project folder, seed, haba. | Bawat clip |\n| 2 | 🎞 **Timeline** | Piliin: bagong clip, **extend** o **prepend**. **Upscale = OFF**. | Bawat clip |\n| 2 | 🎥 **Shot** | **▶ RUN** | Bawat clip |\n| 2 | **Result Preview** (ilalim ng Timeline) | **+ add to timeline** kapag gusto mo ang resulta. | Pagkatapos ng run |\n| 3 | ⬆ **Upscale** | Itakda ang laki at refine → sa Timeline i-**ON** ang upscale → **▶ RUN**. Pagkatapos, i-OFF ulit. | Kapag tapos na ang pelikula |\n\n**Bakit nakikita pa ang Timeline at Result Preview?** Sila mismo ang editor ng OBVPM (mga clip, extend/prepend, upscale toggle, *+ add to timeline*). Kapag itinago sila, hindi na sila magagamit.\n\n🔒 Ang engine ay nasa **ENGINE ROOM** sa ibaba: 7 H3 Studio node. Binabago sila ng mga panel. Content LoRA: sa **🧠 Model** node doon. I-hover ang kahit anong setting para sa paliwanag."
+      ]
+    },
+    {
+      "id": 1722,
+      "type": "MarkdownNote",
+      "pos": [
+        0,
+        1980
+      ],
+      "size": [
+        1600,
+        380
+      ],
+      "flags": {},
+      "order": 61,
+      "mode": 0,
+      "title": "🔒 ENGINE ROOM",
+      "color": "#5a2a2a",
+      "bgcolor": "#3d1f1f",
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "# 🔒 ENGINE ROOM — huwag galawin\n\nAng buong engine ay 7 H3 Studio node na lang (dati ~80 node at 7 subgraph). Ginagamit pa rin nila ang parehong mga node sa loob (encoder, Timeline pins, sampler, save, upscaler, joint render), kaya pareho ang resulta.\n\n- **🎬 Generate** ay kusang hindi tumatakbo kapag ON ang upscale sa Timeline; **⬆ Upscale Engine** ay tumatakbo lang kapag ON.\n- Ang prompt, seed, engine preset, VRAM at upscale settings ay binabago sa **🎥 Shot** at **⬆ Upscale** panel.\n- **🧠 Model**: dito magdagdag ng content LoRA (lora_1–3).\n- Mga engine preset: `custom_nodes/ComfyUI-H3-Studio/engine_presets.json`."
+      ]
+    },
+    {
+      "id": 1723,
+      "type": "H3StudioRefPacks",
+      "pos": [
+        20,
+        60
+      ],
+      "size": [
+        760,
+        880
+      ],
+      "flags": {},
+      "order": 40,
+      "mode": 0,
+      "title": "🎬 RefPacks · Cast + Bagong RefPack",
+      "widgets_values": [
+        "{\"slots\":[{\"file\":\"\",\"role\":\"location\",\"alias\":\"\",\"enabled\":false},{\"file\":\"\",\"role\":\"character\",\"alias\":\"\",\"enabled\":false},{\"file\":\"\",\"role\":\"character\",\"alias\":\"\",\"enabled\":false},{\"file\":\"\",\"role\":\"item\",\"alias\":\"\",\"enabled\":false},{\"file\":\"\",\"role\":\"item\",\"alias\":\"\",\"enabled\":false},{\"file\":\"\",\"role\":\"location\",\"alias\":\"\",\"enabled\":false},{\"file\":\"\",\"role\":\"location\",\"alias\":\"\",\"enabled\":false},{\"file\":\"\",\"role\":\"audio\",\"alias\":\"\",\"enabled\":false}]}",
+        "character",
+        "my_character_v1",
+        0.3,
+        false,
+        false,
+        "{\"photos\":[],\"audio\":\"\"}"
+      ],
+      "color": "#233",
+      "bgcolor": "#355",
+      "properties": {
+        "Node name for S&R": "H3StudioRefPacks"
+      },
+      "inputs": [
+        {
+          "name": "references",
+          "shape": 7,
+          "type": "BEXPLAINS_REFERENCES",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "references",
+          "type": "BEXPLAINS_REFERENCES",
+          "links": [
+            3160
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1724,
+      "type": "H3StudioShot",
+      "pos": [
+        880,
+        60
+      ],
+      "size": [
+        600,
+        900
+      ],
+      "flags": {},
+      "order": 41,
+      "mode": 0,
+      "title": "🎥 Shot · prompt, laki, seed, RUN",
+      "color": "#233",
+      "bgcolor": "#355",
+      "properties": {
+        "h3s_targets": {
+          "prompt": 1727,
+          "seed": 1727,
+          "folder": 1726,
+          "timeline": 1221,
+          "engine": 1728,
+          "vram": 1730
+        }
+      },
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": 1725,
+      "type": "H3StudioUpscale",
+      "pos": [
+        2880,
+        60
+      ],
+      "size": [
+        640,
+        900
+      ],
+      "flags": {},
+      "order": 42,
+      "mode": 0,
+      "title": "⬆ Upscale · laki at refine",
+      "color": "#233",
+      "bgcolor": "#355",
+      "properties": {
+        "h3s_targets": {
+          "options": 1732,
+          "engine": 1729,
+          "result": 1342
+        }
+      },
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": 1726,
+      "type": "H3StudioProjectFolder",
+      "title": "📁 Project Folder",
+      "pos": [
+        20,
+        2460
+      ],
+      "size": [
+        360,
+        80
+      ],
+      "flags": {},
+      "order": 1726,
+      "mode": 0,
+      "color": "#2b3a3a",
+      "bgcolor": "#1f2b2b",
+      "properties": {
+        "Node name for S&R": "H3StudioProjectFolder"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "base_folder",
+          "type": "STRING",
+          "links": [
+            3140,
+            3141,
+            3142
+          ]
+        }
+      ],
+      "widgets_values": [
+        "my_film"
+      ]
+    },
+    {
+      "id": 1727,
+      "type": "H3StudioShotSettings",
+      "title": "✍️ Shot Settings (binabago sa 🎥 Shot panel)",
+      "pos": [
+        20,
+        2580
+      ],
+      "size": [
+        400,
+        330
+      ],
+      "flags": {},
+      "order": 1727,
+      "mode": 0,
+      "color": "#2b3a3a",
+      "bgcolor": "#1f2b2b",
+      "properties": {
+        "Node name for S&R": "H3StudioShotSettings"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "links": [
+            3143
+          ]
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": [
+            3144
+          ]
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": [
+            3145
+          ]
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "links": [
+            3146,
+            3147
+          ]
+        }
+      ],
+      "widgets_values": [
+        "",
+        "16:9 (Widescreen)",
+        0.7,
+        1,
+        "increment"
+      ]
+    },
+    {
+      "id": 1728,
+      "type": "H3StudioEngineSettings",
+      "title": "⚙ Gen Engine Settings",
+      "pos": [
+        460,
+        2460
+      ],
+      "size": [
+        380,
+        110
+      ],
+      "flags": {},
+      "order": 1728,
+      "mode": 0,
+      "color": "#2b3a3a",
+      "bgcolor": "#1f2b2b",
+      "properties": {
+        "Node name for S&R": "H3StudioEngineSettings"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "engine",
+          "type": "H3S_ENGINE",
+          "links": [
+            3154,
+            3155
+          ]
+        }
+      ],
+      "widgets_values": [
+        "lightx2v",
+        "(galing sa preset)"
+      ]
+    },
+    {
+      "id": 1729,
+      "type": "H3StudioEngineSettings",
+      "title": "⚙ Upscale Engine Settings [skip]",
+      "pos": [
+        460,
+        2610
+      ],
+      "size": [
+        380,
+        110
+      ],
+      "flags": {},
+      "order": 1729,
+      "mode": 0,
+      "color": "#2b3a3a",
+      "bgcolor": "#1f2b2b",
+      "properties": {
+        "Node name for S&R": "H3StudioEngineSettings"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "engine",
+          "type": "H3S_ENGINE",
+          "links": [
+            3156,
+            3157
+          ]
+        }
+      ],
+      "widgets_values": [
+        "lightx2v",
+        "(galing sa preset)"
+      ]
+    },
+    {
+      "id": 1730,
+      "type": "H3StudioModel",
+      "title": "🧠 Model · LoRA · optimization",
+      "pos": [
+        880,
+        2460
+      ],
+      "size": [
+        420,
+        420
+      ],
+      "flags": {},
+      "order": 1730,
+      "mode": 0,
+      "color": "#2b3a3a",
+      "bgcolor": "#1f2b2b",
+      "properties": {
+        "Node name for S&R": "H3StudioModel"
+      },
+      "inputs": [
+        {
+          "name": "gen_engine",
+          "type": "H3S_ENGINE",
+          "link": 3154
+        },
+        {
+          "name": "upscale_engine",
+          "type": "H3S_ENGINE",
+          "link": 3156
+        },
+        {
+          "name": "upscaling",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "upscaling"
+          },
+          "link": 3151
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "links": [
+            3158
+          ]
+        },
+        {
+          "name": "model_no_preview",
+          "type": "MODEL",
+          "links": [
+            3159
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1731,
+      "type": "H3StudioGenerate",
+      "title": "🎬 Generate (hindi tumatakbo kapag upscale)",
+      "pos": [
+        1340,
+        2460
+      ],
+      "size": [
+        440,
+        640
+      ],
+      "flags": {},
+      "order": 1731,
+      "mode": 0,
+      "color": "#2b3a3a",
+      "bgcolor": "#1f2b2b",
+      "properties": {
+        "Node name for S&R": "H3StudioGenerate"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 3158
+        },
+        {
+          "name": "references",
+          "type": "BEXPLAINS_REFERENCES",
+          "link": 3160
+        },
+        {
+          "name": "engine",
+          "type": "H3S_ENGINE",
+          "link": 3155
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": 3143
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": 3144
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": 3145
+        },
+        {
+          "name": "length",
+          "type": "INT",
+          "link": 3149
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": 3146
+        },
+        {
+          "name": "upscaling",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "upscaling"
+          },
+          "link": 3152
+        },
+        {
+          "name": "base_folder",
+          "type": "STRING",
+          "widget": {
+            "name": "base_folder"
+          },
+          "link": 3141
+        },
+        {
+          "name": "pin_specs",
+          "type": "OBVPM_H3_PINSPECS",
+          "link": 3148
+        }
+      ],
+      "outputs": [
+        {
+          "name": "path",
+          "type": "STRING",
+          "links": [
+            3161
+          ]
+        },
+        {
+          "name": "reference_map",
+          "type": "STRING",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": 1732,
+      "type": "H3StudioUpscaleEngine",
+      "title": "⬆ Upscale Engine [skip]",
+      "pos": [
+        1820,
+        2460
+      ],
+      "size": [
+        440,
+        560
+      ],
+      "flags": {},
+      "order": 1732,
+      "mode": 0,
+      "color": "#2b3a3a",
+      "bgcolor": "#1f2b2b",
+      "properties": {
+        "Node name for S&R": "H3StudioUpscaleEngine"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 3159
+        },
+        {
+          "name": "engine",
+          "type": "H3S_ENGINE",
+          "link": 3157
+        },
+        {
+          "name": "sequence",
+          "type": "STRING",
+          "link": 3150
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": 3147
+        },
+        {
+          "name": "upscaling",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "upscaling"
+          },
+          "link": 3153
+        },
+        {
+          "name": "base_folder",
+          "type": "STRING",
+          "widget": {
+            "name": "base_folder"
+          },
+          "link": 3142
+        }
+      ],
+      "outputs": [
+        {
+          "name": "path",
+          "type": "STRING",
+          "links": [
+            3162
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1733,
+      "type": "MarkdownNote",
+      "pos": [
+        2860,
+        -1000
+      ],
+      "size": [
+        1500,
+        940
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "title": "📦 MGA MODEL — saan ilalagay at saan kukunin",
+      "color": "#2a3f5a",
+      "bgcolor": "#1f2d3d",
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "# 📦 MGA MODEL AT CUSTOM NODE — saan ilalagay, saan kukunin\n\nIlagay ang bawat file sa folder na nakasulat (sa loob ng `ComfyUI/models/`), tapos i-restart ang ComfyUI. I-click ang link para buksan ang download page.\n\n| Ano | File | Folder | Saan kukunin |\n|---|---|---|---|\n| 🧠 H3 model (diffusion) | `minimax_h3_ref2va_pruned_int8_convrot.safetensors` | `diffusion_models/` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors) |\n| 📝 Text encoder | `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` | `text_encoders/` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) |\n| 🎞 Video VAE (generate) | `minimax_h3_video_vae_int8_convrot.safetensors` | `vae/` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/main/vae/minimax_h3_video_vae_int8_convrot.safetensors) |\n| 🎞 Video VAE (upscale) | `minimax_h3_video_vae_fp16.safetensors` | `vae/` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/main/vae/minimax_h3_video_vae_fp16.safetensors) |\n| 🔊 Audio VAE | `minimax_h3_audio_vae_fp32.safetensors` | `vae/` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/main/vae/minimax_h3_audio_vae_fp32.safetensors) |\n| ⚡ Turbo LoRA (preset *lightx2v*) | `minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors` | `loras/` | [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo/blob/main/minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors) |\n| 👁 Live preview (tiny VAE) | `taeh3.safetensors` | `vae_approx/` | [Kijai/MiniMax-H3-TAE](https://huggingface.co/Kijai/MiniMax-H3-TAE/blob/main/vae_approx/taeh3.safetensors) |\n| ⬆ Latent upscaler | `minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors` | `latent_upscale_models/` | [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/blob/main/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors) |\n| 🎨 Content LoRA (opsyonal) | kahit anong H3 LoRA | `loras/` | Piliin sa **🧠 Model** node (lora_1–3) |\n| 🧑 RefPacks | gawa mo (💾 I-save lang ito) | `refpacks/<characters, items, outfits, locations, styles, voices, motions>/` | Ginagawa sa **🎬 RefPacks** node |\n\n**Opsyonal na turbo LoRA** (para lang sa ibang engine preset):\n- preset *larryvrh*: [larryvrh/MiniMax-H3-Turbo-Lora](https://huggingface.co/larryvrh/MiniMax-H3-Turbo-Lora) → `loras/` (kailangan din ang node pack na ComfyUI-MiniMax-H3-Turbo sa ibaba)\n- preset *taomate 3 steps*: [CZMartin22/TaoMate-H3-3step-ComfyUI](https://huggingface.co/CZMartin22/TaoMate-H3-3step-ComfyUI) → `loras/`\n\nKapag iba ang pangalan ng na-download na file, palitan ang `turbo_lora` sa `custom_nodes/ComfyUI-H3-Studio/engine_presets.json`.\n\n## 🧩 Mga custom node (ilagay sa `ComfyUI/custom_nodes/`, o i-install gamit ang ComfyUI Manager)\n\n| Node pack | Para saan | Link |\n|---|---|---|\n| ComfyUI-RefPacks | Load/Save/Add RefPack | [BExplains/ComfyUI-RefPacks](https://github.com/BExplains/ComfyUI-RefPacks) |\n| ComfyUI-MiniMax-H3-RefPacks | RefPack → H3 encoder | [BExplains/ComfyUI-MiniMax-H3-RefPacks](https://github.com/BExplains/ComfyUI-MiniMax-H3-RefPacks) |\n| comfyui-obvpm | CleanVRAM (ginagamit ng upscale) | [chanon/comfyui-obvpm](https://github.com/chanon/comfyui-obvpm) |\n| comfyui-obvpm-timeline | Timeline, Result Preview, save, joint upscale | [chanon/comfyui-obvpm-timeline](https://github.com/chanon/comfyui-obvpm-timeline) |\n| Comfyui_Minimax_h3_latent_Upscaler | Latent upscaler 3D | [LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler](https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler) |\n| ComfyUI-Spectrum-MiniMax-H3 | Spectrum — opsyonal, kapag `\"spectrum\": true` sa preset | [xmarre/ComfyUI-Spectrum-MiniMax-H3](https://github.com/xmarre/ComfyUI-Spectrum-MiniMax-H3) |\n| ComfyUI-MiniMax-H3-Turbo | Opsyonal: para sa preset *larryvrh* | [larryvrh/ComfyUI-MiniMax-H3-Turbo](https://github.com/larryvrh/ComfyUI-MiniMax-H3-Turbo) |\n| ComfyUI-KJNodes | Opsyonal: kapag `\"attention\": \"sage\"` sa preset | [kijai/ComfyUI-KJNodes](https://github.com/kijai/ComfyUI-KJNodes) |\n| ComfyUI-H3-Studio | Ang mga panel at engine na ito | nasa `custom_nodes/ComfyUI-H3-Studio` mo na |\n\n💡 Kapag may pulang node o \"file not found\", tingnan ang talahanayang ito: kadalasan kulang ang file o mali ang folder."
+      ]
+    }
+  ],
+  "links": [
+    [
+      3140,
+      1726,
+      0,
+      1221,
+      0,
+      "STRING"
+    ],
+    [
+      3141,
+      1726,
+      0,
+      1731,
+      9,
+      "STRING"
+    ],
+    [
+      3142,
+      1726,
+      0,
+      1732,
+      5,
+      "STRING"
+    ],
+    [
+      3143,
+      1727,
+      0,
+      1731,
+      3,
+      "STRING"
+    ],
+    [
+      3144,
+      1727,
+      1,
+      1731,
+      4,
+      "INT"
+    ],
+    [
+      3145,
+      1727,
+      2,
+      1731,
+      5,
+      "INT"
+    ],
+    [
+      3146,
+      1727,
+      3,
+      1731,
+      7,
+      "INT"
+    ],
+    [
+      3147,
+      1727,
+      3,
+      1732,
+      3,
+      "INT"
+    ],
+    [
+      3148,
+      1221,
+      0,
+      1731,
+      10,
+      "OBVPM_H3_PINSPECS"
+    ],
+    [
+      3149,
+      1221,
+      1,
+      1731,
+      6,
+      "INT"
+    ],
+    [
+      3150,
+      1221,
+      2,
+      1732,
+      2,
+      "STRING"
+    ],
+    [
+      3151,
+      1221,
+      3,
+      1730,
+      2,
+      "BOOLEAN"
+    ],
+    [
+      3152,
+      1221,
+      3,
+      1731,
+      8,
+      "BOOLEAN"
+    ],
+    [
+      3153,
+      1221,
+      3,
+      1732,
+      4,
+      "BOOLEAN"
+    ],
+    [
+      3154,
+      1728,
+      0,
+      1730,
+      0,
+      "H3S_ENGINE"
+    ],
+    [
+      3155,
+      1728,
+      0,
+      1731,
+      2,
+      "H3S_ENGINE"
+    ],
+    [
+      3156,
+      1729,
+      0,
+      1730,
+      1,
+      "H3S_ENGINE"
+    ],
+    [
+      3157,
+      1729,
+      0,
+      1732,
+      1,
+      "H3S_ENGINE"
+    ],
+    [
+      3158,
+      1730,
+      0,
+      1731,
+      0,
+      "MODEL"
+    ],
+    [
+      3159,
+      1730,
+      1,
+      1732,
+      0,
+      "MODEL"
+    ],
+    [
+      3160,
+      1723,
+      0,
+      1731,
+      1,
+      "BEXPLAINS_REFERENCES"
+    ],
+    [
+      3161,
+      1731,
+      0,
+      1218,
+      0,
+      "STRING"
+    ],
+    [
+      3162,
+      1732,
+      0,
+      1342,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [
+    {
+      "title": "STEP 1 · 🎬 REFPACKS — cast ng eksena / gumawa ng bagong RefPack [restore]",
+      "bounding": [
+        0,
+        0,
+        800,
+        960
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "title": "STEP 2 · 🎥 SHOT + 🎞 TIMELINE — prompt, extend/prepend, ▶ RUN [restore]",
+      "bounding": [
+        860,
+        0,
+        1920,
+        2090
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "title": "STEP 3 · ⬆ UPSCALE — kapag tapos na ang buong pelikula",
+      "bounding": [
+        2860,
+        0,
+        680,
+        980
+      ],
+      "color": "#8A8",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "title": "⚙ ENGINE ROOM · H3 Studio engine — 🔒 binabago sa mga panel sa itaas [restore]",
+      "bounding": [
+        0,
+        2400,
+        3240,
+        820
+      ],
+      "color": "#444",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "definitions": {
+    "subgraphs": []
+  },
+  "extra": {
+    "ds": {
+      "scale": 0.38,
+      "offset": [
+        80,
+        1100
+      ]
+    }
+  }
+}
