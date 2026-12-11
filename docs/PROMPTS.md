@@ -92,7 +92,9 @@ Check the spelling if a reference seems to be ignored.
 
 ## Tips
 - **Motion**: name who moves and which clip: `<hero> performs the movement in <dance>`. The clip guides the movement; it is
-  not an exact copy. The video is used from its start, up to the *Clip length*.
+  not an exact copy, so also describe the action in words.
+  If the clip shows the same person and place as the Cast, the whole clip may be copied, other people included.
+  The video is used from its start, up to the *Clip length*.
 - **Dialogue**: `<hero> (S1) says in a … voice, <d>[English] The line.</d>`. Use S1, S2, … for each speaker, describe
   the voice, and give the start time.
 - **Timing**: start every shot after the first with its time, e.g. `At 00:03.000, the shot cuts to …`.

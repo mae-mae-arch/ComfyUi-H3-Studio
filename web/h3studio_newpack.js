@@ -15,7 +15,7 @@ const CAT_INFO = {
     location: ["🏢 Location", "Lugar o background (opisina, hotel, kalye...).\n1-2 malapad na larawan ng lugar."],
     style: ["🎨 Style", "Visual style o kulay ng buong video.\nMga larawang may itsurang gusto mong gayahin."],
     voice: ["🎤 Voice", "Boses o tunog.\nMag-upload ng malinis na audio clip (5-20 segundo, isang tao lang ang nagsasalita)."],
-    motion: ["🕺 Motion", "Galaw o kilos (sayaw, lakad, suntok...).\nMag-upload ng video ng isang taong gumagalaw, 3-10 segundo. Ang galaw ang gagayahin, hindi ang mukha."],
+    motion: ["🕺 Motion", "Galaw o kilos (sayaw, lakad, suntok...).\nMag-upload ng video ng isang taong gumagalaw, 3-10 segundo. Gabay ito sa galaw, hindi eksaktong kopya."],
 };
 // categories made from one clip instead of photos; `key` is the field of media_data
 const CLIPS = {
