@@ -17,6 +17,8 @@ import folder_paths
 import nodes
 from comfy_execution.graph_utils import ExecutionBlocker, GraphBuilder
 
+from .library import find_file
+
 CATEGORY = "H3 Studio/Engine"
 ENGINE_TYPE = "H3S_ENGINE"
 PRESETS_FILE = Path(__file__).parent.parent / "engine_presets.json"
@@ -26,6 +28,7 @@ DEFAULT_CLIP = "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
 DEFAULT_GEN_VIDEO_VAE = "minimax_h3_video_vae_int8_convrot.safetensors"
 DEFAULT_VIDEO_VAE = "minimax_h3_video_vae_fp16.safetensors"
 DEFAULT_AUDIO_VAE = "minimax_h3_audio_vae_fp32.safetensors"
+DEFAULT_UPSCALER = "minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors"
 FROM_PRESET = "(galing sa preset)"
 NO_LORA = "None"
 
@@ -59,6 +62,13 @@ def _options(node_class, name, fallback):
 
 def _files(folder, default):
     return folder_paths.get_filename_list(folder) or [default]
+
+
+def _file_input(files, default, tooltip=None):
+    opts = {"default": find_file(files, default)}
+    if tooltip:
+        opts["tooltip"] = tooltip
+    return (files, opts)
 
 
 def _require(class_type, why):
@@ -145,6 +155,8 @@ class H3StudioEngineSettings:
         settings = {"model": DEFAULT_UNET, "sparse_attention": "none", **_presets()[preset]}
         if model != FROM_PRESET:
             settings["model"] = model
+        settings["model"] = find_file(_files("diffusion_models", DEFAULT_UNET), settings["model"])
+        settings["turbo_lora"] = find_file(_files("loras", NO_LORA), settings["turbo_lora"])
         return (settings,)
 
 
@@ -228,9 +240,9 @@ class H3StudioGenerate:
                 "upscaling": ("BOOLEAN", {"default": False, "tooltip": "Galing sa Timeline. ON = hindi tatakbo ang generation."}),
                 "base_folder": ("STRING", {"default": "my_film", "tooltip": "Project folder (ikabit mula sa Project Folder)."}),
                 "filename_prefix": ("STRING", {"default": "clip", "tooltip": "Pangalan ng mga clip: <folder>/clip_00001.mp4"}),
-                "clip_name": (_files("text_encoders", DEFAULT_CLIP), {"default": DEFAULT_CLIP, "tooltip": "H3 text encoder. Hindi ginagamit kapag may nakakabit sa clip input."}),
-                "video_vae": (_files("vae", DEFAULT_GEN_VIDEO_VAE), {"default": DEFAULT_GEN_VIDEO_VAE, "tooltip": "H3 video VAE para sa generation."}),
-                "audio_vae": (_files("vae", DEFAULT_AUDIO_VAE), {"default": DEFAULT_AUDIO_VAE, "tooltip": "H3 audio VAE."}),
+                "clip_name": _file_input(_files("text_encoders", DEFAULT_CLIP), DEFAULT_CLIP, "H3 text encoder. Hindi ginagamit kapag may nakakabit sa clip input."),
+                "video_vae": _file_input(_files("vae", DEFAULT_GEN_VIDEO_VAE), DEFAULT_GEN_VIDEO_VAE, "H3 video VAE para sa generation."),
+                "audio_vae": _file_input(_files("vae", DEFAULT_AUDIO_VAE), DEFAULT_AUDIO_VAE, "H3 audio VAE."),
                 "negative_prompt": ("STRING", {"default": "", "tooltip": "Negative prompt (karaniwang walang laman)."}),
                 "allow_raw_prompt": ("BOOLEAN", {"default": True, "tooltip": "ON = tinatanggap ang structured prompt (subject_definitions:, [Shot 1])."}),
                 "use_only_referenced": ("BOOLEAN", {"default": False, "tooltip": "OFF = isinasama ang lahat ng naka-ON na RefPack kahit hindi binanggit sa prompt."}),
@@ -306,9 +318,9 @@ class H3StudioUpscaleEngine:
                                                 "tooltip": "Laki pagkatapos ng upscale. 2 = mga 1920x1080. Palaki lang."}),
             "refine_amount": ("FLOAT", {"default": 0.2, "min": 0.0, "max": 1.0, "step": 0.01,
                                         "tooltip": "Gaano karami ang muling gagawin. Mababa = kapareho ng orihinal; mataas = mas maraming bagong detalye."}),
-            "video_vae": (_files("vae", DEFAULT_VIDEO_VAE), {"default": DEFAULT_VIDEO_VAE}),
-            "audio_vae": (_files("vae", DEFAULT_AUDIO_VAE), {"default": DEFAULT_AUDIO_VAE}),
-            "upscaler_model": (_options("MinimaxH3LatentUpscaler3D", "model_name", "minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors"), {}),
+            "video_vae": _file_input(_files("vae", DEFAULT_VIDEO_VAE), DEFAULT_VIDEO_VAE),
+            "audio_vae": _file_input(_files("vae", DEFAULT_AUDIO_VAE), DEFAULT_AUDIO_VAE),
+            "upscaler_model": _file_input(_options("MinimaxH3LatentUpscaler3D", "model_name", DEFAULT_UPSCALER), DEFAULT_UPSCALER),
             "window_seconds": ("FLOAT", {"default": 3.0, "min": 0.1, "max": 600.0, "tooltip": "Context window ng refine (segundo)."}),
             "overlap_seconds": ("FLOAT", {"default": 0.8, "min": 0.0, "max": 600.0}),
             "render_window_seconds": ("FLOAT", {"default": 5.0, "min": 0.5, "max": 600.0}),

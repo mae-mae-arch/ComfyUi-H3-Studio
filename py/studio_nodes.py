@@ -18,6 +18,7 @@ from .library import (
     CATEGORIES,
     REFPACK_ROOT,
     category_folder,
+    find_file,
     pack_path,
 )
 
@@ -295,10 +296,10 @@ class H3StudioRefPacks:
                     "tooltip": "OPTIONAL. Mga references mula sa ibang Cast/RefPacks node. "
                                "Ang mga slot dito ay idudugtong pagkatapos ng mga iyon."}),
                 "video_vae_name": (folder_paths.get_filename_list("vae"), {
-                    "default": "minimax_h3_video_vae_int8_convrot.safetensors",
+                    "default": find_file(folder_paths.get_filename_list("vae"), "minimax_h3_video_vae_int8_convrot.safetensors"),
                     "tooltip": "Video VAE na ilo-load kapag nagse-save ng larawan at walang nakakabit na video_vae."}),
                 "audio_vae_name": (folder_paths.get_filename_list("vae"), {
-                    "default": "minimax_h3_audio_vae_fp32.safetensors",
+                    "default": find_file(folder_paths.get_filename_list("vae"), "minimax_h3_audio_vae_fp32.safetensors"),
                     "tooltip": "Audio VAE na ilo-load kapag nagse-save ng voice at walang nakakabit na audio_vae."}),
             },
         }

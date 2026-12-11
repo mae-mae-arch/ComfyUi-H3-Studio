@@ -53,6 +53,13 @@ def _read_manifest(path):
         return json.loads(raw) if raw else None
 
 
+def find_file(files, name):
+    """The entry of a model list with this file name, also when it sits in a subfolder."""
+    if name in files:
+        return name
+    return next((f for f in files if f.replace("\\", "/").rsplit("/", 1)[-1] == name), name)
+
+
 def list_packs():
     out = []
     root = REFPACK_ROOT
