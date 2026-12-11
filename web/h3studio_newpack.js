@@ -185,7 +185,7 @@ export function buildNewPack(node, mw, { fields = false } = {}) {
         setWidget(node, "save_now", true);
         status.className = "h3s-status"; status.textContent = t("Sine-save... (tingnan ang progress sa itaas)");
         try {
-            await app.queuePrompt(0, 1, { partialExecutionTargets: [String(node.id)] });
+            await app.queuePrompt(0, 1, [String(node.id)]);
         } catch (e) {
             status.className = "h3s-status err";
             status.textContent = t("Hindi napatakbo: {error} — i-right-click ang node > Queue Selected Output Nodes.", { error: e?.message || e });

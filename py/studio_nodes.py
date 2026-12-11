@@ -13,6 +13,7 @@ import torch
 
 import folder_paths
 import nodes
+from comfy_execution.graph_utils import ExecutionBlocker
 
 from .library import (
     CATEGORIES,
@@ -322,7 +323,8 @@ class H3StudioRefPacks:
         refs, info = _build_cast(cast_data, references)
         if refs is None and not save_now:
             raise ValueError(NO_SLOT_ERROR)
-        return {"ui": {"text": [info], **ui}, "result": (refs,)}
+        # saved with an empty cast: nothing to generate, so stop the nodes after this one
+        return {"ui": {"text": [info], **ui}, "result": (ExecutionBlocker(None) if refs is None else refs,)}
 
     @classmethod
     def IS_CHANGED(cls, cast_data, save_now, **kwargs):
