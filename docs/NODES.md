@@ -93,7 +93,7 @@ One clip: RefPack encoder → Timeline pins → sampling → decode → save wit
 | `clip_name`, `video_vae`, `audio_vae` | text encoder and VAEs |
 | `clip` (optional) | another text encoder; when connected, `clip_name` is not loaded |
 | `negative_prompt` | usually empty |
-| `allow_raw_prompt` | ON = accept a structured prompt (`subject_definitions:`, `[Shot 1]`) |
+| `allow_raw_prompt` | ON = accept a structured prompt (`subject_definitions:`, `[Shot 1]`); aliases work there too, see [PROMPTS](PROMPTS.md) |
 | `use_only_referenced` | OFF = use every ON RefPack even when the prompt does not name it |
 | `auto_outfit`, `generation_mode` | passed to the H3 RefPack encoder |
 | `snap_window_down_to_available` | for extend/prepend pins |

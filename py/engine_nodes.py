@@ -18,6 +18,7 @@ import nodes
 from comfy_execution.graph_utils import ExecutionBlocker, GraphBuilder
 
 from .library import find_file
+from .prompt import resolve_aliases
 
 CATEGORY = "H3 Studio/Engine"
 ENGINE_TYPE = "H3S_ENGINE"
@@ -278,7 +279,7 @@ class H3StudioGenerate:
         vvae = g.node("VAELoader", vae_name=w["video_vae"]).out(0)
         avae = g.node("VAELoader", vae_name=w["audio_vae"]).out(0)
         enc = g.node("BExplainsRefPackToH3", model=model, clip=clip, references=references, vae=vvae,
-                     prompt=prompt, negative_prompt=w["negative_prompt"], width=width, height=height, length=length,
+                     prompt=resolve_aliases(prompt, references), negative_prompt=w["negative_prompt"], width=width, height=height, length=length,
                      auto_outfit=w["auto_outfit"], log_performance=False, compress_motion=False,
                      allow_raw_prompt=w["allow_raw_prompt"], generation_mode=w["generation_mode"],
                      use_only_referenced=w["use_only_referenced"])

@@ -46,7 +46,14 @@ const SHOT_HELP = `
 <li>I-click ang <b>▶ RUN</b>.</li>
 <li>Sa <b>Result Preview</b>: i-click ang <b>+ add to timeline</b> kung gusto mo ang resulta.</li>
 </ol>
-Ang mga setting dito ay galing sa mga node sa <b>🔒 Engine room</b>; pareho silang nagbabago.`;
+Ang mga setting dito ay galing sa mga node sa <b>🔒 Engine room</b>; pareho silang nagbabago.
+<br><br><b>Paano isulat ang prompt</b>
+<ul>
+<li><b>Alias</b> ang gamitin, hal. <i>&lt;mara&gt;</i>. Galing ito sa Cast at dapat naka-ON ang slot.</li>
+<li><b>Maikli:</b> <i>&lt;mara&gt; opens &lt;relo&gt; in &lt;lobby&gt;.</i></li>
+<li><b>Structured</b> (may dialogue o maraming shot): <i>subject_definitions:</i>, <i>summary:</i>, <i>[Shot 1]</i>... Alias din ang gamitin; ang H3 Studio ang maglalagay ng &lt;Subject 1&gt; at &lt;Picture 1&gt;.</li>
+</ul>
+<a href="https://github.com/mae-mae-arch/ComfyUi-H3-Studio/blob/main/docs/PROMPTS.md" target="_blank" rel="noopener">📖 Buong gabay at template ng prompt</a>`;
 
 const UPSCALE_HELP = `
 <b>Paano mag-upscale</b>

@@ -46,7 +46,7 @@ It is saved in `ComfyUI/models/refpacks/<type folder>/` and shows up in the Cast
 ![Shot](images/shot.png)
 
 1. **🎥 Shot**: write the **Prompt**. You can use the aliases from the Cast (`<Hero> walks into <Cafe>`)
-   or a full structured prompt.
+   in a short or a full structured prompt. See [How to write the prompt](PROMPTS.md) for a template.
 2. Set **Aspect ratio**, **Megapixels**, **Clip length** and the **Project folder** (the clips go to
    `ComfyUI/output/<project folder>/`).
 3. **🎞 Timeline**: choose a new clip, **extend** or **prepend**. Upscale must be **OFF**.

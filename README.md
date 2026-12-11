@@ -32,6 +32,7 @@ the nodes of the packs under [Requirements](#requirements), so their results, ca
 |---|---|
 | [Installation](docs/INSTALL.md) | the node pack, required packs, model files and folders |
 | [How to use](docs/USAGE.md) | making RefPacks, a scene, extend/prepend, upscaling, languages, troubleshooting |
+| [How to write the prompt](docs/PROMPTS.md) | aliases, short and structured prompts, a template to copy, dialogue and timing |
 | [Node reference](docs/NODES.md) | every node with its inputs and outputs |
 
 ## Quick start
@@ -74,6 +75,7 @@ ComfyUI-H3-Studio/
 ├── engine_presets.json    engine presets (edit or add your own)
 ├── py/                    Python nodes
 │   ├── studio_nodes.py    panels: RefPacks, Cast, New RefPack, Shot, Upscale, Control Panel
+│   ├── prompt.py          cast aliases in structured prompts
 │   ├── engine_nodes.py    engine: Project Folder, Shot/Engine Settings, Model, Generate, Upscale Engine
 │   └── library.py         RefPack library (list, thumbnails, move) for the Cast panel
 ├── web/                   panel front-end (JavaScript)

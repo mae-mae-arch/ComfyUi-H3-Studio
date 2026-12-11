@@ -21,6 +21,7 @@ from .library import (
     find_file,
     pack_path,
 )
+from .prompt import group_labels
 
 CATEGORY = "H3 Studio"
 PACK_TYPE = "BEXPLAINS_REFPACK"
@@ -59,7 +60,6 @@ def _build_cast(cast_data, references):
     adder = _bexplains("BExplainsAddRefPack")
     refs = references
     lines = []
-    picture = 0
     for i, slot in enumerate(slots, 1):
         if not slot.get("enabled") or not slot.get("file"):
             continue
@@ -67,14 +67,7 @@ def _build_cast(cast_data, references):
         alias = (slot.get("alias") or "").strip()
         (pack,) = loader.load(slot["file"], True)
         (refs,) = adder.add(pack, role, references=refs, alias=alias)
-        kinds = {e.get("kind") for e in pack.get("entries", [])}
-        if kinds <= {"image"}:
-            picture += 1
-            tag = f"Picture {picture}"
-        elif "audio" in kinds:
-            tag = "Audio"
-        else:
-            tag = "Video"
+        tag = ", ".join(label.strip("<>") for label in group_labels(refs)[-1])
         lines.append(f"Slot {i}: {tag} = {Path(slot['file']).stem}  [{role}]"
                      + (f"  -> gamitin ang <{alias}> sa prompt" if alias else ""))
     return refs, "\n".join(lines) or "(galing lang sa naka-kabit na references)"
