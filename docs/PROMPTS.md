@@ -80,6 +80,7 @@ Before the prompt goes to the model:
 | `<hero>` (character, item, location) | `<Subject 2>`, numbered in Cast order |
 | `<gown>` (outfit, style) | its `<Picture N>` |
 | `<voice>` (voice) | its `<Audio N>` |
+| `<dance>` (motion) | its `<Video N>` |
 | the `<hero>` line in `subject_definitions` | the same line + `<Subject 2> is shown in <Picture 2>.` |
 
 An alias without a line in `subject_definitions` gets a simple one automatically, but your own description gives
@@ -90,6 +91,8 @@ A misspelled alias is **not** reported in a structured prompt, because H3 uses o
 Check the spelling if a reference seems to be ignored.
 
 ## Tips
+- **Motion**: name who moves and which clip: `<hero> performs the movement in <dance>`. The clip guides the movement; it is
+  not an exact copy. The video is used from its start, up to the *Clip length*.
 - **Dialogue**: `<hero> (S1) says in a … voice, <d>[English] The line.</d>`. Use S1, S2, … for each speaker, describe
   the voice, and give the start time.
 - **Timing**: start every shot after the first with its time, e.g. `At 00:03.000, the shot cuts to …`.

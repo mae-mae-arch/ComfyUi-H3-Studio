@@ -17,14 +17,16 @@ there for content LoRAs (in **🧠 Model**) or to check a setting. Hover any set
 click **❓ Help** in a panel for its steps.
 
 ## 1. Make a RefPack
-A RefPack is a saved, pre-encoded reference: a character, item, outfit, location, style or voice.
+A RefPack is a saved, pre-encoded reference: a character, item, outfit, location, style, voice or motion.
 
 ![New RefPack](images/refpacks_new.png)
 
 1. **🎬 RefPacks** → tab **➕ New RefPack**.
-2. Pick the type: Character, Item, Outfit, Location, Style or Voice.
+2. Pick the type: Character, Item, Outfit, Location, Style, Voice or Motion.
 3. Images: click or drag 1–4 images into the boxes (for a character: full body, close-up, …).
    Voice: upload one audio clip.
+   Motion: upload one video of the movement (one person, full body, one uncut shot, 3–10 seconds).
+   Only the first 15 seconds are used, without sound.
 4. Type a **Name**, e.g. `hero_v1`. *Megapixels* 0.3 is the H3 default; 0.5–1.0 keeps finer faces and clothes
    but uses more VRAM.
 5. Click **💾 Save only this**. Only the RefPack is encoded, not the video.

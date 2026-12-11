@@ -15,22 +15,34 @@ const CAT_INFO = {
     location: ["🏢 Location", "Lugar o background (opisina, hotel, kalye...).\n1-2 malapad na larawan ng lugar."],
     style: ["🎨 Style", "Visual style o kulay ng buong video.\nMga larawang may itsurang gusto mong gayahin."],
     voice: ["🎤 Voice", "Boses o tunog.\nMag-upload ng malinis na audio clip (5-20 segundo, isang tao lang ang nagsasalita)."],
+    motion: ["🕺 Motion", "Galaw o kilos (sayaw, lakad, suntok...).\nMag-upload ng video ng isang taong gumagalaw, 3-10 segundo. Ang galaw ang gagayahin, hindi ang mukha."],
+};
+// categories made from one clip instead of photos; `key` is the field of media_data
+const CLIPS = {
+    voice: { key: "audio", icon: "🎤", player: "audio", accept: "audio/*,video/*", input: "audio",
+        empty: "🎤 I-click o i-drag dito ang voice clip (wav, mp3, flac...)",
+        tip: "Voice clip\nMalinis na boses, 5-20 segundo, walang background music kung maaari.\nAng boses na ito ang gagayahin ng H3 kapag ginamit sa Cast bilang 'audio'.",
+        need: "Mag-upload muna ng voice clip." },
+    motion: { key: "video", icon: "🕺", player: "video", accept: "video/*",
+        empty: "🕺 I-click o i-drag dito ang video ng galaw (mp4, mov, webm...)",
+        tip: "Video ng galaw\nIsang tao, kita ang buong katawan, walang putol ang kuha. Hanggang unang 15 segundo lang ang gagamitin.\nHindi kasama ang tunog. Sa Cast, lagyan ito ng alias, hal. <sayaw>, at isulat sa prompt: <mara> performs the movement in <sayaw>.",
+        need: "Mag-upload muna ng video ng galaw." },
 };
 const HELP_HTML = `
 <b>Paano gumawa ng bagong RefPack</b>
 <ol>
-<li>Piliin ang uri sa itaas (Character, Item, Location, Voice...).</li>
-<li><b>Larawan:</b> i-click o i-drag ang 1-4 na larawan sa mga kahon. <b>Voice:</b> mag-upload ng audio clip.</li>
+<li>Piliin ang uri sa itaas (Character, Item, Location, Voice, Motion...).</li>
+<li><b>Larawan:</b> i-click o i-drag ang 1-4 na larawan sa mga kahon. <b>Voice:</b> mag-upload ng audio clip. <b>Motion:</b> mag-upload ng video ng galaw (hal. sayaw).</li>
 <li>I-type ang <b>name</b> sa ibaba (hal. <i>mara_v1</i>).</li>
 <li>I-click ang <b>💾 I-save lang ito</b>. Ang node na ito lang (at ang VAE loader) ang tatakbo, hindi ang buong video.</li>
 <li>Lalabas ang bagong RefPack sa Library ng <b>🎬 Cast</b> node.</li>
 </ol>
-Kailangang nakakabit ang <b>video_vae</b> (para sa larawan) at <b>audio_vae</b> (para sa voice).
+Kailangang nakakabit ang <b>video_vae</b> (para sa larawan at motion) at <b>audio_vae</b> (para sa voice).
 Naka-save ito sa <b>models/refpacks/&lt;folder ng uri&gt;/</b>.`;
 
 function parse(w) {
-    try { const d = JSON.parse(w.value || "{}"); return { photos: d.photos || [], audio: d.audio || "" }; }
-    catch { return { photos: [], audio: "" }; }
+    try { const d = JSON.parse(w.value || "{}"); return { photos: d.photos || [], audio: d.audio || "", video: d.video || "" }; }
+    catch { return { photos: [], audio: "", video: "" }; }
 }
 function viewUrl(annotated) {
     const i = annotated.lastIndexOf("/");
@@ -79,7 +91,7 @@ export function buildNewPack(node, mw, { fields = false } = {}) {
 
     const chips = h("div", "h3s-chips");
     const photos = h("div", "h3s-photos");
-    const audioBox = h("div", "h3s-audio");
+    const clipBox = h("div", "h3s-audio");
     const status = h("div", "h3s-status");
     const saveBtn = button("💾 I-save lang ito",
         "I-save ang RefPack\nI-o-on ang save_now at patatakbuhin LANG ang node na ito (at ang VAE loader nito). Hindi magge-generate ng video.\nPagkatapos, babalik sa OFF ang save_now at lalabas ang bagong pack sa Cast Library.",
@@ -97,12 +109,11 @@ export function buildNewPack(node, mw, { fields = false } = {}) {
             refreshers.push(refresh);
         }
     }
-    root.append(head, help, chips, photos, audioBox, form, actions);
+    root.append(head, help, chips, photos, clipBox, form, actions);
     enableTips(root);
     forwardWheel(root);
 
     const category = () => findWidget(node, "category")?.value || "character";
-    const isVoice = () => category() === "voice";
 
     function renderChips() {
         chips.innerHTML = "";
@@ -116,7 +127,7 @@ export function buildNewPack(node, mw, { fields = false } = {}) {
 
     function renderPhotos() {
         photos.innerHTML = "";
-        photos.style.display = isVoice() ? "none" : "grid";
+        photos.style.display = CLIPS[category()] ? "none" : "grid";
         const labels = ["Larawan 1\nfull body", "Larawan 2\nclose-up", "Larawan 3", "Larawan 4"];
         for (let i = 0; i < 4; i++) {
             const f = media.photos[i];
@@ -148,38 +159,44 @@ export function buildNewPack(node, mw, { fields = false } = {}) {
         }
     }
 
-    function renderAudio() {
-        audioBox.innerHTML = "";
-        audioBox.style.display = isVoice() ? "block" : "none";
-        audioBox.className = "h3s-audio" + (media.audio ? " has" : "");
-        audioBox.appendChild(document.createTextNode(media.audio ? "🎤 " + media.audio.split("/").pop() + t("  (i-click para palitan)") : t("🎤 I-click o i-drag dito ang voice clip (wav, mp3, flac...)")));
-        if (media.audio) {
-            const a = document.createElement("audio");
-            a.controls = true; a.src = viewUrl(media.audio);
-            a.onclick = (e) => e.stopPropagation();
-            audioBox.appendChild(a);
+    function renderClip() {
+        const clip = CLIPS[category()];
+        clipBox.innerHTML = "";
+        clipBox.style.display = clip ? "block" : "none";
+        if (!clip) return;
+        const file = media[clip.key];
+        clipBox.className = "h3s-audio" + (file ? " has" : "");
+        clipBox.appendChild(document.createTextNode(file ? clip.icon + " " + file.split("/").pop() + t("  (i-click para palitan)") : t(clip.empty)));
+        if (file) {
+            const player = document.createElement(clip.player);
+            player.controls = true; player.src = viewUrl(file);
+            if (clip.player === "video") player.style.cssText = "display:block;max-width:100%;max-height:320px;margin:8px auto 0";
+            player.onclick = (e) => e.stopPropagation();
+            clipBox.appendChild(player);
         }
-        tip(audioBox, "Voice clip\nMalinis na boses, 5-20 segundo, walang background music kung maaari.\nAng boses na ito ang gagayahin ng H3 kapag ginamit sa Cast bilang 'audio'.");
-        const setFile = async (file) => {
-            if (!file) return;
+        tip(clipBox, clip.tip);
+        const setFile = async (f) => {
+            if (!f) return;
             status.className = "h3s-status"; status.textContent = t("Ina-upload...");
-            try { media.audio = await upload(file); save(); renderAudio(); status.textContent = t("Na-upload: {name}", { name: file.name }); }
+            try { media[clip.key] = await upload(f); save(); renderClip(); status.textContent = t("Na-upload: {name}", { name: f.name }); }
             catch (e) { status.className = "h3s-status err"; status.textContent = String(e); }
         };
-        audioBox.onclick = async () => setFile(await pickFile("audio/*,video/*"));
-        audioBox.ondragover = (e) => e.preventDefault();
-        audioBox.ondrop = (e) => { e.preventDefault(); e.stopPropagation(); setFile(e.dataTransfer.files?.[0]); };
+        clipBox.onclick = async () => setFile(await pickFile(clip.accept));
+        clipBox.ondragover = (e) => e.preventDefault();
+        clipBox.ondrop = (e) => { e.preventDefault(); e.stopPropagation(); setFile(e.dataTransfer.files?.[0]); };
     }
 
-    function render() { renderChips(); renderPhotos(); renderAudio(); }
+    function render() { renderChips(); renderPhotos(); renderClip(); }
 
     async function runSave() {
         const name = (findWidget(node, "name")?.value || "").trim();
         if (!name) { status.className = "h3s-status err"; status.textContent = t("Lagyan muna ng name."); return; }
-        if (isVoice() ? !media.audio && !node.inputs?.find((s) => s.name === "audio" && s.link != null)
-                      : !media.photos.length && !node.inputs?.find((s) => s.name === "images" && s.link != null)) {
+        const clip = CLIPS[category()];
+        const uploaded = clip ? media[clip.key] : media.photos.length;
+        const input = clip ? clip.input : "images";
+        if (!uploaded && !node.inputs?.find((s) => s.name === input && s.link != null)) {
             status.className = "h3s-status err";
-            status.textContent = t(isVoice() ? "Mag-upload muna ng voice clip." : "Mag-upload muna ng kahit isang larawan.");
+            status.textContent = t(clip ? clip.need : "Mag-upload muna ng kahit isang larawan.");
             return;
         }
         setWidget(node, "save_now", true);

@@ -9,6 +9,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import av
+import numpy as np
 import torch
 
 import folder_paths
@@ -27,6 +29,7 @@ from .prompt import group_labels
 CATEGORY = "H3 Studio"
 PACK_TYPE = "BEXPLAINS_REFPACK"
 SET_TYPE = "BEXPLAINS_REFERENCES"
+MOTION_SECONDS = 15  # of an uploaded motion clip
 
 DEFAULT_CAST = json.dumps({"slots": [
     {"file": "", "role": "character", "alias": "", "enabled": False} for _ in range(8)
@@ -149,7 +152,6 @@ class H3StudioCast:
 # ---------------------------------------------------------------------------
 def _load_input_image(name):
     from PIL import Image, ImageOps
-    import numpy as np
     path = folder_paths.get_annotated_filepath(name)
     img = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
     arr = np.asarray(img).astype("float32") / 255.0
@@ -160,6 +162,28 @@ def _load_input_audio(name):
     from comfy_extras.nodes_audio import load
     waveform, sr = load(folder_paths.get_annotated_filepath(name))
     return {"waveform": waveform.unsqueeze(0), "sample_rate": sr}
+
+
+def _load_input_video(name, megapixels):
+    """The first seconds of an uploaded video at 24 fps, shrunk while decoding so long HD clips fit in RAM."""
+    frames, last, start = [], None, None
+    limit = MOTION_SECONDS * 24
+    with av.open(folder_paths.get_annotated_filepath(name)) as container:
+        stream = container.streams.video[0]
+        stream.thread_type = "AUTO"
+        for frame in container.decode(stream):
+            start = frame.time if start is None else start
+            while last is not None and len(frames) < limit and len(frames) / 24 < frame.time - start - 1e-3:
+                frames.append(last)
+            if len(frames) >= limit:
+                break
+            scale = min(1.0, (megapixels * 1024 * 1024 / (frame.width * frame.height)) ** 0.5 * 1.25)
+            rgb = frame.to_ndarray(format="rgb24", width=max(16, round(frame.width * scale)),
+                                   height=max(16, round(frame.height * scale)), interpolation="AREA")
+            last = np.rot90(rgb, frame.rotation // 90)
+    if last is not None and len(frames) < limit:
+        frames.append(last)
+    return torch.from_numpy(np.stack(frames)).float() / 255.0
 
 
 def _save_pack(category, name, reference_megapixels, overwrite, media_data,
@@ -182,6 +206,14 @@ def _save_pack(category, name, reference_megapixels, overwrite, media_data,
         if audio_vae is None:
             raise ValueError("Ikabit ang H3 audio_vae para ma-encode ang voice.")
         (pack,) = _bexplains("BExplainsH3EncodeAudio").encode(audio_vae, audio, name)
+    elif CATEGORIES[category]["kind"] == "video":
+        if not media.get("video"):
+            raise ValueError("Walang video. Mag-upload ng video ng galaw sa panel.")
+        if video_vae is None:
+            raise ValueError("Ikabit ang H3 video_vae para ma-encode ang motion.")
+        (pack,) = _bexplains("BExplainsH3EncodeVideo").encode(
+            video_vae, _load_input_video(media["video"], reference_megapixels), 24.0, name,
+            reference_megapixels, "trim tail")
     else:
         frames = [_load_input_image(p) for p in media.get("photos", []) if p]
         if images is not None:
@@ -203,7 +235,7 @@ NEWPACK_INPUTS = {
         "default": "character",
         "tooltip": "Anong klase ng RefPack ang gagawin. Dito rin ilalagay ang file: "
                    "models/refpacks/<folder>/. character, item, outfit, location, style = mga larawan. "
-                   "voice = audio clip (boses o tunog)."}),
+                   "voice = audio clip (boses o tunog). motion = video clip (galaw)."}),
     "name": ("STRING", {
         "default": "my_character_v1",
         "tooltip": "Pangalan ng RefPack. Ito ang lalabas sa Library ng Cast. "

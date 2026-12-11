@@ -12,5 +12,5 @@ NODE_CLASS_MAPPINGS = {**studio_nodes.NODE_CLASS_MAPPINGS, **engine_nodes.NODE_C
 NODE_DISPLAY_NAME_MAPPINGS = {**studio_nodes.NODE_DISPLAY_NAME_MAPPINGS, **engine_nodes.NODE_DISPLAY_NAME_MAPPINGS}
 
 WEB_DIRECTORY = "./web"
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS", "WEB_DIRECTORY"]

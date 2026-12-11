@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-h3-studio"
 description = "UI-friendly panels and a ready-made workflow for MiniMax-H3 video with RefPacks and the OBVPM Timeline."
-version = "0.5.0"
+version = "0.6.0"
 license = { file = "LICENSE" }
 dependencies = []
 

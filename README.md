@@ -18,7 +18,7 @@ the nodes of the packs under [Requirements](#requirements), so their results, ca
 ## Features
 - **Cast board**: pick the RefPacks of a scene from a library with thumbnails. Each slot has a role, an alias
   (`<Hero>` in the prompt) and an ON/OFF switch. ON slots become `Picture 1, 2, …`.
-- **New RefPack**: upload 1–4 images or a voice clip and save a RefPack without running the whole video.
+- **New RefPack**: upload 1–4 images, a voice clip or a motion video and save a RefPack without running the whole video.
 - **Shot panel**: prompt, aspect ratio, megapixels, project folder, seed, clip length, engine preset and **▶ RUN**.
 - **Upscale panel**: final size, refine amount and engine preset for the joint upscale of the finished film.
 - **Engine presets** (`engine_presets.json`): lightx2v, vanilla, larryvrh, taomate and your own.
