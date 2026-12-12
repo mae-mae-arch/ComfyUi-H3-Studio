@@ -19,6 +19,9 @@ const ROLES = {
     video: "Video reference.",
 };
 const MAX_SLOTS = 16;
+// a RefPack that holds a face (pictures) and a voice (audio) in one file
+const isVoiced = (p) => !!(p?.kinds?.includes("image") && p.kinds.includes("audio"));
+const hasPictures = (p) => !!p && (p.kinds?.includes("image") || !p.kinds?.includes("audio"));
 
 const HELP_HTML = `
 <b>Paano gamitin ang Cast</b>
@@ -108,6 +111,7 @@ export function buildCast(node, widget) {
         s.file = pack.file;
         s.role = cat.role || (pack.kinds?.includes("audio") ? "audio" : pack.kinds?.includes("video") ? "motion" : "character");
         s.enabled = true;
+        if (isVoiced(pack) && !s.alias) s.alias = pack.name;  // the voice is then <alias>_voice in the prompt
         // move focus to the next empty slot for fast casting
         const next = data.slots.findIndex((x, j) => j > i && !x.file);
         active = next >= 0 ? next : i;
@@ -119,9 +123,10 @@ export function buildCast(node, widget) {
         let pic = 0;
         data.slots.forEach((s, i) => {
             const p = s.file ? packOf(s.file) : null;
-            const isImage = p ? !(p.kinds?.includes("audio") || p.kinds?.includes("video")) : true;
+            const voiced = isVoiced(p);
+            const isImage = p ? !(p.kinds?.includes("video") || (p.kinds?.includes("audio") && !voiced)) : true;
             let tag = "";
-            if (s.enabled && s.file) tag = isImage ? `Picture ${++pic}` : (p?.kinds?.includes("audio") ? "Audio" : "Video");
+            if (s.enabled && s.file) tag = voiced ? `Picture ${++pic} + Audio` : isImage ? `Picture ${++pic}` : (p?.kinds?.includes("audio") ? "Audio" : "Video");
 
             const row = h("div", "h3s-slot" + (i === active ? " active" : "") + (s.enabled && s.file ? "" : " off"));
             row.onclick = () => { active = i; renderSlots(); };
@@ -138,13 +143,13 @@ export function buildCast(node, widget) {
                 tag ? t("Slot {n}\nIto ay {tag} sa prompt.", { n: i + 1, tag }) : t("Slot {n}\nHindi kasama (walang laman o naka-OFF).", { n: i + 1 }));
 
             const th = h("div", "h3s-sthumb" + (p ? " has" : ""));
-            if (p && !p.kinds?.includes("audio")) th.style.backgroundImage = `url("${thumbUrl(p.file, p.mtime)}")`;
+            if (hasPictures(p)) th.style.backgroundImage = `url("${thumbUrl(p.file, p.mtime)}")`;
             else th.textContent = p ? packIcon(p) : "＋";
             tip(th, p ? `${p.name}\n${p.file}` : "Walang laman\nPiliin ang slot na ito tapos i-click ang isang card sa Library.");
 
             const nm = h("div", "h3s-sname");
             nm.textContent = s.file ? (p?.name || s.file.split("/").pop().replace(/\.safetensors$/, "")) : t("— walang laman —");
-            const sm = h("small", null, s.file ? (tag || t("naka-OFF")) + (s.alias ? t(" · sa prompt: <{alias}>", { alias: s.alias }) : "") + (p ? "" : t(" · ⚠ wala ang file")) : t("i-click para piliin"));
+            const sm = h("small", null, s.file ? (tag || t("naka-OFF")) + (s.alias ? (voiced ? t(" · sa prompt: <{alias}> at <{alias}_voice>", { alias: s.alias }) : t(" · sa prompt: <{alias}>", { alias: s.alias })) : "") + (p ? "" : t(" · ⚠ wala ang file")) : t("i-click para piliin"));
             nm.appendChild(sm);
             if (s.file && !p) tip(nm, "Hindi makita ang file\nNailipat o nabura ang RefPack na ito. Pumili ng iba o i-click ang 🔄.");
 
@@ -229,11 +234,11 @@ export function buildCast(node, widget) {
             card.draggable = true;
             card.ondragstart = (e) => { hideTip(); e.dataTransfer.setData("text/h3s-pack", p.file); };
             const img = h("div", "img");
-            if (p.kinds?.includes("audio")) img.textContent = packIcon(p);
+            if (!hasPictures(p)) img.textContent = packIcon(p);
             else img.style.backgroundImage = `url("${thumbUrl(p.file, p.mtime)}")`;
             const label = h("div", "lbl", p.name);
             const cat = lib.categories[p.category]?.label || p.category;
-            card.append(img, label, h("div", "badge", `${p.count}× ${p.kinds.join("/")}`));
+            card.append(img, label, h("div", "badge", (isVoiced(p) ? "🎤 " : "") + `${p.count}× ${p.kinds.join("/")}`));
             if (used.has(p.file)) card.appendChild(h("div", "used", "✓ cast"));
             const more = h("div", "more", "⋯");
             more.onclick = (e) => {

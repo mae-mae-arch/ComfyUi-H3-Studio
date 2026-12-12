@@ -110,3 +110,8 @@ Mute the two nodes (Ctrl+M) to go back to the 32B encoder.
 | "file not found" / empty dropdown | model file missing or in the wrong folder, see [INSTALL](INSTALL.md#3-model-files) |
 | New RefPack not in the library | click 🔄 in the Cast |
 | Out of memory | lower *Megapixels* or *Clip length*, keep VRAM headroom ON |
+
+## Character with a voice
+In **➕ Bagong RefPack** choose **Character**, then the selector **🎤 Larawan + Boses** and upload a voice clip. One file holds the pictures and the voice.
+In the **Cast**, such a pack shows a 🎤 and gets its alias automatically. Use `<alias>` for the person and `<alias>_voice` for the voice, for example `<ela2> (S1) says in her own voice <ela2_voice>, <d>[English] Hello.</d>`.
+(Inside, the file is read as a character group plus an audio group, because a character group cannot hold audio.)

@@ -70,9 +70,21 @@ def _build_cast(cast_data, references):
         role = slot.get("role") or "character"
         alias = (slot.get("alias") or "").strip()
         (pack,) = loader.load(slot["file"], True)
+        stem = Path(slot["file"]).stem
+        kinds = {e["kind"] for e in pack["entries"]}
+        if kinds == {"image", "audio"} and role != "audio":
+            # a RefPack with a face and a voice: BExplains takes the pictures and the voice as two groups
+            alias = alias or stem
+            for kind, group_role, group_alias in (("image", role, alias), ("audio", "audio", f"{alias}_voice")):
+                part = {**pack, "entries": [e for e in pack["entries"] if e["kind"] == kind]}
+                (refs,) = adder.add(part, group_role, references=refs, alias=group_alias)
+            tags = [", ".join(label.strip("<>") for label in labels) for labels in group_labels(refs)[-2:]]
+            lines.append(f"Slot {i}: {tags[0]} + {tags[1]} = {stem}  [{role} + voice]"
+                         f"  -> gamitin ang <{alias}> (mukha) at <{alias}_voice> (boses) sa prompt")
+            continue
         (refs,) = adder.add(pack, role, references=refs, alias=alias)
         tag = ", ".join(label.strip("<>") for label in group_labels(refs)[-1])
-        lines.append(f"Slot {i}: {tag} = {Path(slot['file']).stem}  [{role}]"
+        lines.append(f"Slot {i}: {tag} = {stem}  [{role}]"
                      + (f"  -> gamitin ang <{alias}> sa prompt" if alias else ""))
     return refs, "\n".join(lines) or "(galing lang sa naka-kabit na references)"
 
@@ -225,6 +237,16 @@ def _save_pack(category, name, reference_megapixels, overwrite, media_data,
         extra = {f"image_{i}": f for i, f in enumerate(frames[1:], 2)}
         (pack,) = _bexplains("BExplainsH3EncodeImages").encode(
             video_vae, frames[0], name, reference_megapixels=reference_megapixels, **extra)
+        if media.get("with_voice"):
+            # the voice goes in the same file, so the face and the voice always stay together
+            if audio is None and media.get("voice"):
+                audio = _load_input_audio(media["voice"])
+            if audio is None:
+                raise ValueError("Naka-ON ang 🎤 Larawan + Boses pero walang voice. Mag-upload ng voice clip o i-OFF ito.")
+            if audio_vae is None:
+                raise ValueError("Ikabit ang H3 audio_vae para ma-encode ang voice.")
+            (voice_pack,) = _bexplains("BExplainsH3EncodeAudio").encode(audio_vae, audio, name)
+            pack = {**pack, "target": "h3_video", "source_target": "h3_video", "entries": pack["entries"] + voice_pack["entries"]}
 
     result = _bexplains("BExplainsSaveRefPack").save(pack, filename, overwrite)
     return pack, filename, result["ui"]["text"][0]
@@ -345,10 +367,13 @@ class H3StudioRefPacks:
         ui = {}
         if save_now:
             # load the VAE here only when saving, so normal runs never load it
+            with_voice = json.loads(media_data or "{}").get("with_voice")
             if CATEGORIES[category]["kind"] == "audio":
                 audio_vae = audio_vae or nodes.VAELoader().load_vae(audio_vae_name)[0]
             else:
                 video_vae = video_vae or nodes.VAELoader().load_vae(video_vae_name)[0]
+                if with_voice:
+                    audio_vae = audio_vae or nodes.VAELoader().load_vae(audio_vae_name)[0]
             _, filename, text = _save_pack(category, name, reference_megapixels, overwrite, media_data,
                                            video_vae, audio_vae)
             ui = {"saved_text": [text], "h3studio_saved": [filename]}

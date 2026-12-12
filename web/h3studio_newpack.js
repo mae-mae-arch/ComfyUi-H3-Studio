@@ -33,6 +33,7 @@ const HELP_HTML = `
 <ol>
 <li>Piliin ang uri sa itaas (Character, Item, Location, Voice, Motion...).</li>
 <li><b>Larawan:</b> i-click o i-drag ang 1-4 na larawan sa mga kahon. <b>Voice:</b> mag-upload ng audio clip. <b>Motion:</b> mag-upload ng video ng galaw (hal. sayaw).</li>
+<li><b>Character na may boses:</b> piliin ang <b>🧑 Character</b>, tapos sa selector na <b>🎤 Larawan + Boses</b> mag-upload ng voice clip. Isang file lang ang lalabas: mukha at boses.</li>
 <li>I-type ang <b>name</b> sa ibaba (hal. <i>mara_v1</i>).</li>
 <li>I-click ang <b>💾 I-save lang ito</b>. Ang node na ito lang (at ang VAE loader) ang tatakbo, hindi ang buong video.</li>
 <li>Lalabas ang bagong RefPack sa Library ng <b>🎬 Cast</b> node.</li>
@@ -41,8 +42,8 @@ Kailangang nakakabit ang <b>video_vae</b> (para sa larawan at motion) at <b>audi
 Naka-save ito sa <b>models/refpacks/&lt;folder ng uri&gt;/</b>.`;
 
 function parse(w) {
-    try { const d = JSON.parse(w.value || "{}"); return { photos: d.photos || [], audio: d.audio || "", video: d.video || "" }; }
-    catch { return { photos: [], audio: "", video: "" }; }
+    try { const d = JSON.parse(w.value || "{}"); return { photos: d.photos || [], audio: d.audio || "", video: d.video || "", voice: d.voice || "", with_voice: !!d.with_voice }; }
+    catch { return { photos: [], audio: "", video: "", voice: "", with_voice: false }; }
 }
 function viewUrl(annotated) {
     const i = annotated.lastIndexOf("/");
@@ -91,6 +92,8 @@ export function buildNewPack(node, mw, { fields = false } = {}) {
 
     const chips = h("div", "h3s-chips");
     const photos = h("div", "h3s-photos");
+    const voiceMode = h("div", "h3s-tabs");
+    const voiceBox = h("div", "h3s-audio");
     const clipBox = h("div", "h3s-audio");
     const status = h("div", "h3s-status");
     const saveBtn = button("💾 I-save lang ito",
@@ -109,7 +112,7 @@ export function buildNewPack(node, mw, { fields = false } = {}) {
             refreshers.push(refresh);
         }
     }
-    root.append(head, help, chips, photos, clipBox, form, actions);
+    root.append(head, help, chips, photos, voiceMode, voiceBox, clipBox, form, actions);
     enableTips(root);
     forwardWheel(root);
 
@@ -186,7 +189,43 @@ export function buildNewPack(node, mw, { fields = false } = {}) {
         clipBox.ondrop = (e) => { e.preventDefault(); e.stopPropagation(); setFile(e.dataTransfer.files?.[0]); };
     }
 
-    function render() { renderChips(); renderPhotos(); renderClip(); }
+    // a character can carry its voice: one file with the face and the voice
+    function renderVoice() {
+        const show = category() === "character";
+        voiceMode.innerHTML = "";
+        voiceMode.style.display = show ? "flex" : "none";
+        voiceBox.style.display = show && media.with_voice ? "block" : "none";
+        if (!show) return;
+        for (const [on, label, desc] of [
+            [false, "🖼️ Larawan lang", "Larawan lang\nRefPack ng mukha at itsura lang, walang boses."],
+            [true, "🎤 Larawan + Boses", "Larawan + Boses\nIsasama ang voice clip sa iisang RefPack kasama ng mga larawan, para laging magkasama ang mukha at boses ng karakter.\nSa prompt: <pangalan> para sa tao, <pangalan_voice> para sa boses."],
+        ]) {
+            const c = tip(h("div", "h3s-tab" + (media.with_voice === on ? " on" : ""), label), desc);
+            c.onclick = () => { media.with_voice = on; save(); renderVoice(); };
+            voiceMode.appendChild(c);
+        }
+        voiceBox.innerHTML = "";
+        voiceBox.className = "h3s-audio" + (media.voice ? " has" : "");
+        voiceBox.appendChild(document.createTextNode(media.voice ? "🎤 " + media.voice.split("/").pop() + t("  (i-click para palitan)") : t("🎤 I-click o i-drag dito ang voice clip ng karakter (wav, mp3, flac...)")));
+        if (media.voice) {
+            const player = document.createElement("audio");
+            player.controls = true; player.src = viewUrl(media.voice);
+            player.onclick = (e) => e.stopPropagation();
+            voiceBox.appendChild(player);
+        }
+        tip(voiceBox, "Boses ng karakter\nMalinaw na 5-15 segundo, isang tao lang, walang musika. Ito ang boses na gagayahin ng H3 kapag ginamit ang <pangalan_voice> sa prompt.");
+        const setFile = async (f) => {
+            if (!f) return;
+            status.className = "h3s-status"; status.textContent = t("Ina-upload...");
+            try { media.voice = await upload(f); save(); renderVoice(); status.textContent = t("Na-upload: {name}", { name: f.name }); }
+            catch (e) { status.className = "h3s-status err"; status.textContent = String(e); }
+        };
+        voiceBox.onclick = async () => setFile(await pickFile("audio/*,video/*"));
+        voiceBox.ondragover = (e) => e.preventDefault();
+        voiceBox.ondrop = (e) => { e.preventDefault(); e.stopPropagation(); setFile(e.dataTransfer.files?.[0]); };
+    }
+
+    function render() { renderChips(); renderPhotos(); renderVoice(); renderClip(); }
 
     async function runSave() {
         const name = (findWidget(node, "name")?.value || "").trim();
@@ -197,6 +236,11 @@ export function buildNewPack(node, mw, { fields = false } = {}) {
         if (!uploaded && !node.inputs?.find((s) => s.name === input && s.link != null)) {
             status.className = "h3s-status err";
             status.textContent = t(clip ? clip.need : "Mag-upload muna ng kahit isang larawan.");
+            return;
+        }
+        if (category() === "character" && media.with_voice && !media.voice && !node.inputs?.find((s) => s.name === "audio" && s.link != null)) {
+            status.className = "h3s-status err";
+            status.textContent = t("Naka-ON ang 🎤 Larawan + Boses. Mag-upload ng voice clip o piliin ang 🖼️ Larawan lang.");
             return;
         }
         setWidget(node, "save_now", true);

@@ -320,7 +320,7 @@ export function thumbUrl(file, mtime) {
 }
 export function packIcon(p) {
     if (!p) return "＋";
-    if (p.kinds?.includes("audio")) return "🎤";
+    if (p.kinds?.includes("audio") && !p.kinds.includes("image")) return "🎤";
     if (p.kinds?.includes("video")) return "🎞️";
     return "🖼️";
 }
