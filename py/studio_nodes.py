@@ -231,7 +231,7 @@ def _save_pack(category, name, reference_megapixels, overwrite, media_data,
         if images is not None:
             frames.extend(images[i:i + 1] for i in range(images.shape[0]))
         if not frames:
-            raise ValueError("Walang larawan. Mag-upload ng 1-4 na larawan sa panel o ikabit ang Load Image.")
+            raise ValueError("Walang larawan. Mag-upload ng 1-5 na larawan sa panel o ikabit ang Load Image.")
         if video_vae is None:
             raise ValueError("Ikabit ang H3 video_vae para ma-encode ang mga larawan.")
         extra = {f"image_{i}": f for i, f in enumerate(frames[1:], 2)}
@@ -309,7 +309,7 @@ class H3StudioNewRefPack:
     CATEGORY = CATEGORY
     OUTPUT_NODE = True
     DESCRIPTION = (
-        "Gumawa ng bagong RefPack sa isang node lang: mag-upload ng 1-4 na larawan (o isang audio para sa voice), "
+        "Gumawa ng bagong RefPack sa isang node lang: mag-upload ng 1-5 na larawan (o isang audio para sa voice), "
         "lagyan ng pangalan, i-on ang save_now, at i-click ang 'I-save lang ito' sa panel. "
         "Pinapalitan nito ang Load Image + Batch + MuteGate + Encode + Save na mga node.")
 

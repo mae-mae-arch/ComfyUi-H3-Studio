@@ -61,7 +61,7 @@ const CSS = `
 .h3s-info{background:#15171b;border:1px solid #2e323a;border-radius:6px;padding:6px 8px;white-space:pre-wrap;
   font-family:Consolas,monospace;font-size:11px;color:#b9c4d6;max-height:90px;overflow:auto}
 .h3s-chips{display:flex;gap:4px;flex-wrap:wrap}
-.h3s-photos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.h3s-photos{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .h3s-drop{aspect-ratio:3/4;border:2px dashed #3a404b;border-radius:6px;background:#15171b center/cover no-repeat;
   display:flex;align-items:center;justify-content:center;flex-direction:column;color:#7d8595;cursor:pointer;
   font-size:11px;text-align:center;position:relative;padding:4px}
@@ -69,6 +69,7 @@ const CSS = `
 .h3s-drop.has{border-style:solid}
 .h3s-drop .x{position:absolute;top:2px;right:2px;background:#000b;border-radius:3px;padding:0 5px;display:none}
 .h3s-drop.has:hover .x{display:block}
+.h3s-drop .cap{position:absolute;bottom:2px;left:2px;background:#000b;color:#fff;border-radius:3px;padding:0 4px;font-size:10px}
 .h3s-audio{border:2px dashed #3a404b;border-radius:6px;padding:10px;text-align:center;color:#7d8595;cursor:pointer}
 .h3s-audio.has{border-style:solid;color:#cfd6e4}
 .h3s-audio audio{width:100%;margin-top:6px}

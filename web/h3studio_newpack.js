@@ -9,10 +9,10 @@ import { t, onLang } from "./h3studio_i18n.js";
 
 const SUBFOLDER = "h3studio";
 const CAT_INFO = {
-    character: ["🧑 Character", "Tao o karakter.\nMaglagay ng 1-4 na larawan: full body + close-up ng mukha ang pinakamaganda."],
+    character: ["🧑 Character", "Tao o karakter.\nMaglagay ng 1-5 na larawan: full body + close-up ng mukha ang pinakamaganda."],
     item: ["🎒 Item", "Bagay o object (bag, kotse, sobre...).\n1-2 malinaw na larawan, plain na background kung maaari."],
     outfit: ["👔 Outfit", "Damit o kasuotan.\nLarawan ng damit (mas mabuti kung walang ibang tao)."],
-    location: ["🏢 Location", "Lugar o background (opisina, hotel, kalye...).\n1-2 malapad na larawan ng lugar."],
+    location: ["🏢 Location", "Lugar o background (opisina, hotel, kalye...).\nPara sa buong kwarto: Isometric + Side A, B, C at D. Puwede rin ang 1-2 malapad na larawan lang."],
     style: ["🎨 Style", "Visual style o kulay ng buong video.\nMga larawang may itsurang gusto mong gayahin."],
     voice: ["🎤 Voice", "Boses o tunog.\nMag-upload ng malinis na audio clip (5-20 segundo, isang tao lang ang nagsasalita)."],
     motion: ["🕺 Motion", "Galaw o kilos (sayaw, lakad, suntok...).\nMag-upload ng video ng isang taong gumagalaw, 3-10 segundo. Gabay ito sa galaw, hindi eksaktong kopya."],
@@ -28,11 +28,27 @@ const CLIPS = {
         tip: "Video ng galaw\nIsang tao, kita ang buong katawan, walang putol ang kuha. Hanggang unang 15 segundo lang ang gagamitin.\nHindi kasama ang tunog. Sa Cast, lagyan ito ng alias, hal. <sayaw>, at isulat sa prompt: <mara> performs the movement in <sayaw>.",
         need: "Mag-upload muna ng video ng galaw." },
 };
+// one [label, tip] per photo box
+const PHOTO_BOXES = [
+    ["Larawan 1\nfull body", "Tip: full body ng karakter."],
+    ["Larawan 2\nclose-up", "Tip: close-up ng mukha."],
+    ["Larawan 3", "Opsyonal: ibang anggulo."],
+    ["Larawan 4", "Opsyonal: ibang anggulo."],
+    ["Larawan 5", "Opsyonal: ibang anggulo."],
+];
+const SIDE_TIP = "Diretsong kuha ng isang pader ng kwarto. Sundan ang ikot ng kwarto: A, B, C, D.";
+const LOCATION_BOXES = [
+    ["Isometric", "Buong kwarto mula sa itaas, kita ang pwesto ng lahat ng gamit."],
+    ["Side A", SIDE_TIP],
+    ["Side B", SIDE_TIP],
+    ["Side C", SIDE_TIP],
+    ["Side D", SIDE_TIP],
+];
 const HELP_HTML = `
 <b>Paano gumawa ng bagong RefPack</b>
 <ol>
 <li>Piliin ang uri sa itaas (Character, Item, Location, Voice, Motion...).</li>
-<li><b>Larawan:</b> i-click o i-drag ang 1-4 na larawan sa mga kahon. <b>Voice:</b> mag-upload ng audio clip. <b>Motion:</b> mag-upload ng video ng galaw (hal. sayaw).</li>
+<li><b>Larawan:</b> i-click o i-drag ang 1-5 na larawan sa mga kahon (sa <b>🏢 Location</b>: Isometric, Side A, B, C, D). <b>Voice:</b> mag-upload ng audio clip. <b>Motion:</b> mag-upload ng video ng galaw (hal. sayaw).</li>
 <li><b>Character na may boses:</b> piliin ang <b>🧑 Character</b>, tapos sa selector na <b>🎤 Larawan + Boses</b> mag-upload ng voice clip. Isang file lang ang lalabas: mukha at boses.</li>
 <li>I-type ang <b>name</b> sa ibaba (hal. <i>mara_v1</i>).</li>
 <li>I-click ang <b>💾 I-save lang ito</b>. Ang node na ito lang (at ang VAE loader) ang tatakbo, hindi ang buong video.</li>
@@ -131,21 +147,21 @@ export function buildNewPack(node, mw, { fields = false } = {}) {
     function renderPhotos() {
         photos.innerHTML = "";
         photos.style.display = CLIPS[category()] ? "none" : "grid";
-        const labels = ["Larawan 1\nfull body", "Larawan 2\nclose-up", "Larawan 3", "Larawan 4"];
-        for (let i = 0; i < 4; i++) {
+        const isLocation = category() === "location";
+        for (const [i, [label, desc]] of (isLocation ? LOCATION_BOXES : PHOTO_BOXES).entries()) {
             const f = media.photos[i];
             const d = h("div", "h3s-drop" + (f ? " has" : ""));
             if (f) d.style.backgroundImage = `url("${viewUrl(f)}")`;
-            else d.textContent = "＋ " + t(labels[i]);
+            else d.textContent = "＋ " + t(label);
             tip(d, f ? t("Larawan {n}\n{file}\nI-click para palitan, ✕ para alisin.", { n: i + 1, file: f })
-                : t("Larawan {n}\nI-click para pumili ng larawan, o i-drag dito ang file.", { n: i + 1 }) + "\n" + t(i === 0 ? "Tip: full body ng karakter." : i === 1 ? "Tip: close-up ng mukha." : "Opsyonal: ibang anggulo."));
+                : t("Larawan {n}\nI-click para pumili ng larawan, o i-drag dito ang file.", { n: i + 1 }) + "\n" + t(desc));
+            if (f && isLocation) d.appendChild(h("div", "cap", label));
             const setFile = async (file) => {
                 if (!file) return;
                 status.className = "h3s-status"; status.textContent = t("Ina-upload...");
                 try {
                     const name = await upload(file);
                     media.photos[i] = name;
-                    media.photos = media.photos.filter(Boolean);
                     save(); renderPhotos(); status.textContent = t("Na-upload: {name}", { name: file.name });
                 } catch (e) { status.className = "h3s-status err"; status.textContent = String(e); }
             };
@@ -155,7 +171,7 @@ export function buildNewPack(node, mw, { fields = false } = {}) {
             d.ondrop = (e) => { e.preventDefault(); e.stopPropagation(); d.classList.remove("over"); setFile(e.dataTransfer.files?.[0]); };
             if (f) {
                 const x = h("div", "x", "✕");
-                x.onclick = (e) => { e.stopPropagation(); media.photos.splice(i, 1); save(); renderPhotos(); };
+                x.onclick = (e) => { e.stopPropagation(); media.photos[i] = null; save(); renderPhotos(); };
                 d.appendChild(x);
             }
             photos.appendChild(d);
@@ -231,7 +247,7 @@ export function buildNewPack(node, mw, { fields = false } = {}) {
         const name = (findWidget(node, "name")?.value || "").trim();
         if (!name) { status.className = "h3s-status err"; status.textContent = t("Lagyan muna ng name."); return; }
         const clip = CLIPS[category()];
-        const uploaded = clip ? media[clip.key] : media.photos.length;
+        const uploaded = clip ? media[clip.key] : media.photos.some(Boolean);
         const input = clip ? clip.input : "images";
         if (!uploaded && !node.inputs?.find((s) => s.name === input && s.link != null)) {
             status.className = "h3s-status err";

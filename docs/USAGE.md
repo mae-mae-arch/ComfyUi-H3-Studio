@@ -23,7 +23,8 @@ A RefPack is a saved, pre-encoded reference: a character, item, outfit, location
 
 1. **🎬 RefPacks** → tab **➕ New RefPack**.
 2. Pick the type: Character, Item, Outfit, Location, Style, Voice or Motion.
-3. Images: click or drag 1–4 images into the boxes (for a character: full body, close-up, …).
+3. Images: click or drag 1–5 images into the boxes (for a character: full body, close-up, …; for a room:
+   Isometric, Side A, Side B, Side C, Side D). Empty boxes are skipped.
    Voice: upload one audio clip.
    Motion: upload one video of the movement (one person, full body, one uncut shot, 3–10 seconds).
    Only the first 15 seconds are used, without sound.
